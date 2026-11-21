@@ -1,0 +1,35 @@
+# Local development infrastructure.
+# Postgres superuser (chit_owner) runs migrations; the application connects as
+# chit_app, a least-privilege role WITHOUT BYPASSRLS (see infra/postgres/init).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: goodschit-postgres
+    environment:
+      POSTGRES_USER: chit_owner
+      POSTGRES_PASSWORD: chit_owner_dev_pw
+      POSTGRES_DB: goodschit
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chit_owner -d goodschit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: goodschit-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,58 @@
+# Render Blueprint: one free web service running the web app + API (see Dockerfile).
+# Database: Neon Postgres (see DEPLOY.md). Values marked `sync: false` are entered
+# in the Render dashboard when the Blueprint is created - never commit them.
+services:
+  - type: web
+    name: goodschit
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # ---- Neon Postgres
+      # Runtime: chit_app role (no BYPASSRLS) via the POOLED host, e.g.
+      # postgresql://chit_app:PW@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&pgbouncer=true&connection_limit=5
+      - key: DATABASE_URL
+        sync: false
+      # Migrations: neondb_owner via the DIRECT host (no "-pooler"), e.g.
+      # postgresql://neondb_owner:PW@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+
+      # ---- Domains (also baked into the web app at build time)
+      # Before you own a domain: PLATFORM_HOST = the service's onrender.com host.
+      - key: PLATFORM_HOST
+        sync: false
+      - key: PLATFORM_ROOT_DOMAIN
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: PLATFORM_NAME
+        value: GoodsChit
+      # The API sits behind exactly one proxy we control: the web app's /api/v1 route.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+
+      # ---- Secrets (Render generates random 256-bit values)
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: OTP_HMAC_SECRET
+        generateValue: true
+
+      # ---- Email: real SMTP provider (e.g. Brevo free tier); sent inline, so no Redis needed
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: EMAIL_DELIVERY
+        value: inline
+      - key: SMTP_URL
+        sync: false
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: GoodsChit

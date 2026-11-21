@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/coverage
+**/.outbox
+**/uploads
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/tsconfig.tsbuildinfo
+.git
+.claude
+.vscode

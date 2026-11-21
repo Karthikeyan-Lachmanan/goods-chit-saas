@@ -1,0 +1,847 @@
+// Multi-tenant goods-based chit SaaS - Phase 1 (platform foundation).
+//
+// Conventions
+// - Platform tables (tenants, tenant_domains, platform_users, permissions,
+//   auth_sessions, platform_audit_logs) are not tenant-owned and are not RLS-protected.
+// - Every tenant-owned table has tenant_id, a UNIQUE (tenant_id, id) key and
+//   composite (tenant_id, <fk>) foreign keys to other tenant-owned tables, so a
+//   cross-tenant reference is impossible at database level.
+// - Every tenant-owned table has ROW LEVEL SECURITY enabled + forced; see the
+//   rls migration. The runtime role (chit_app) has no BYPASSRLS.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("MIGRATION_DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- enums
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum DomainType {
+  PLATFORM_SUBDOMAIN
+  CUSTOM_DOMAIN
+}
+
+enum DomainVerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum SslStatus {
+  PENDING
+  ACTIVE
+  FAILED
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+  DISABLED
+}
+
+enum PlatformRole {
+  NONE
+  SUPER_ADMIN
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum CustomerStatus {
+  PENDING_VERIFICATION
+  PENDING_APPROVAL
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum RegistrationSource {
+  CENTRAL_PORTAL
+  TENANT_SUBDOMAIN
+  CUSTOM_DOMAIN
+  STAFF
+}
+
+enum ChallengeStatus {
+  ACTIVE
+  VERIFIED
+  INVALIDATED
+  LOCKED
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum VerificationEvent {
+  OTP_ISSUED
+  OTP_SENT
+  OTP_SEND_FAILED
+  OTP_VERIFIED
+  OTP_FAILED
+  OTP_EXPIRED
+  OTP_LOCKED
+  OTP_RATE_LIMITED
+  VERIFICATION_SKIPPED
+}
+
+// ---------------------------------------------------------------- platform
+
+model Tenant {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantName   String       @map("tenant_name") @db.VarChar(200)
+  tenantSlug   String       @unique @map("tenant_slug") @db.VarChar(63)
+  status       TenantStatus @default(ACTIVE)
+  contactEmail String?      @map("contact_email") @db.VarChar(320)
+  contactPhone String?      @map("contact_phone") @db.VarChar(32)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  domains                TenantDomain[]
+  settings               TenantSettings?
+  roles                  Role[]
+  memberships            TenantUser[]
+  rolePermissions        RolePermission[]
+  auditLogs              AuditLog[]
+  customers              Customer[]
+  verificationChallenges CustomerVerificationChallenge[]
+  verificationLogs       CustomerVerificationLog[]
+  customerPasswordResets CustomerPasswordReset[]
+  sequences              TenantSequence[]
+  goodsPlans             GoodsPlan[]
+  planVersions           PlanVersion[]
+  planInstallmentRules   PlanInstallmentRule[]
+  planItems              PlanItem[]
+  subscriptions          Subscription[]
+  subscriptionTerms      SubscriptionTerms[]
+  subscriptionItems      SubscriptionItem[]
+  installments           Installment[]
+  payments               Payment[]
+
+  @@map("tenants")
+}
+
+model TenantDomain {
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                   @map("tenant_id") @db.Uuid
+  domain             String                   @unique @db.VarChar(253)
+  domainType         DomainType               @map("domain_type")
+  isPrimary          Boolean                  @default(false) @map("is_primary")
+  verificationStatus DomainVerificationStatus @default(PENDING) @map("verification_status")
+  verificationToken  String?                  @map("verification_token") @db.VarChar(128)
+  verifiedAt         DateTime?                @map("verified_at") @db.Timestamptz(6)
+  sslStatus          SslStatus                @default(PENDING) @map("ssl_status")
+  isActive           Boolean                  @default(false) @map("is_active")
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@map("tenant_domains")
+}
+
+model PlatformUser {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String       @db.VarChar(200)
+  email             String       @unique @db.VarChar(320) // stored lower-cased
+  passwordHash      String       @map("password_hash")
+  status            UserStatus   @default(ACTIVE)
+  platformRole      PlatformRole @default(NONE) @map("platform_role")
+  failedLoginCount  Int          @default(0) @map("failed_login_count")
+  lockedUntil       DateTime?    @map("locked_until") @db.Timestamptz(6)
+  passwordChangedAt DateTime?    @map("password_changed_at") @db.Timestamptz(6)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships    TenantUser[]
+  sessions       AuthSession[]
+  passwordResets PlatformPasswordReset[]
+
+  @@map("platform_users")
+}
+
+model Permission {
+  id            String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  permissionKey String @unique @map("permission_key") @db.VarChar(100)
+  description   String @db.VarChar(300)
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+/// Refresh-token sessions. Tokens are opaque; only their SHA-256 hash is stored.
+/// Rotation: each refresh revokes the presented token and issues a new one in the
+/// same family; presenting an already-rotated token revokes the whole family.
+/// Exactly one of userId (staff / super admin) or customerId (tenant customer) is set (CHECK constraint).
+model AuthSession {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String?   @map("user_id") @db.Uuid
+  /// Customer sessions: always bound to the customer's tenant (composite FK).
+  customerId       String?   @map("customer_id") @db.Uuid
+  /// NULL = platform (super admin) session; otherwise the tenant the session is bound to.
+  boundTenantId    String?   @map("bound_tenant_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.VarChar(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokedReason    String?   @map("revoked_reason") @db.VarChar(50)
+  replacedById     String?   @map("replaced_by_id") @db.Uuid
+  ipAddress        String?   @map("ip_address") @db.VarChar(64)
+  userAgent        String?   @map("user_agent") @db.VarChar(500)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user     PlatformUser? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer Customer?     @relation(fields: [boundTenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([customerId])
+  @@index([familyId])
+  @@map("auth_sessions")
+}
+
+/// Staff / super admin password reset tokens (SHA-256 hash only). Single use, short-lived.
+model PlatformPasswordReset {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("platform_password_resets")
+}
+
+/// Platform-level audit trail (super admin actions). Append-only for chit_app.
+model PlatformAuditLog {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  action         String   @db.VarChar(100)
+  entityType     String   @map("entity_type") @db.VarChar(100)
+  entityId       String?  @map("entity_id") @db.VarChar(100)
+  targetTenantId String?  @map("target_tenant_id") @db.Uuid
+  oldValues      Json?    @map("old_values")
+  newValues      Json?    @map("new_values")
+  ipAddress      String?  @map("ip_address") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@map("platform_audit_logs")
+}
+
+// ---------------------------------------------------------------- tenant-owned
+
+model TenantSettings {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                  String   @unique @map("tenant_id") @db.Uuid
+  /// New tenants: enabled by default (requirement 4.2).
+  requireEmailVerification  Boolean  @default(true) @map("require_email_verification")
+  requireCustomerApproval   Boolean  @default(false) @map("require_customer_approval")
+  allowCustomerRegistration Boolean  @default(true) @map("allow_customer_registration")
+  /// Self sign-up plan applications from active customers skip staff approval.
+  autoApproveApplications   Boolean  @default(false) @map("auto_approve_applications")
+  /// When on, a recorded payment counts only after a second staff member verifies it.
+  requirePaymentVerification Boolean @default(false) @map("require_payment_verification")
+  timezone                  String   @default("Asia/Kolkata") @db.VarChar(64)
+  currency                  String   @default("INR") @db.Char(3)
+  /// Branding and other non-critical settings (logoDocumentId, primaryColor, supportEmail...).
+  settingsJson              Json     @default("{}") @map("settings_json")
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("tenant_settings")
+}
+
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  roleName    String   @map("role_name") @db.VarChar(100)
+  description String?  @db.VarChar(300)
+  /// System roles are provisioned with the tenant; their name cannot be changed or deleted.
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  permissions RolePermission[]
+  members     TenantUser[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, roleName])
+  @@map("roles")
+}
+
+model RolePermission {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model TenantUser {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String           @map("tenant_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  roleId    String           @map("role_id") @db.Uuid
+  status    MembershipStatus @default(ACTIVE)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user   PlatformUser @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role   Role         @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("tenant_users")
+}
+
+/// Tenant audit trail. Append-only: chit_app has INSERT/SELECT only.
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.VarChar(100)
+  oldValues  Json?    @map("old_values")
+  newValues  Json?    @map("new_values")
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------- phase 2: customers
+
+/// Per-tenant customer account. Customer identity is tenant-scoped: the same
+/// email can hold independent accounts at different businesses.
+model Customer {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String             @map("tenant_id") @db.Uuid
+  customerNumber     String             @map("customer_number") @db.VarChar(30)
+  name               String             @db.VarChar(200)
+  /// Optional (quick sign-up needs only a mobile number). Stored lower-cased; unique per business when set.
+  email              String?            @db.VarChar(320)
+  /// NULL until the customer proves ownership via OTP. Never set implicitly.
+  emailVerifiedAt    DateTime?          @map("email_verified_at") @db.Timestamptz(6)
+  mobileNumber       String?            @map("mobile_number") @db.VarChar(32)
+  /// Digits-only copy of mobile_number, maintained by a DB trigger (search). Never written by the app.
+  /// Unique per business on its last 10 digits (index customers_tenant_mobile_key, raw SQL).
+  mobileDigits       String?            @map("mobile_digits") @db.VarChar(32)
+  address            String?            @db.VarChar(500)
+  city               String?            @db.VarChar(100)
+  state              String?            @db.VarChar(100)
+  postalCode         String?            @map("postal_code") @db.VarChar(20)
+  status             CustomerStatus
+  registrationSource RegistrationSource @map("registration_source")
+  /// NULL for staff-created customers until they set one via password reset.
+  passwordHash       String?            @map("password_hash")
+  failedLoginCount   Int                @default(0) @map("failed_login_count")
+  lockedUntil        DateTime?          @map("locked_until") @db.Timestamptz(6)
+  passwordChangedAt  DateTime?          @map("password_changed_at") @db.Timestamptz(6)
+  approvedAt         DateTime?          @map("approved_at") @db.Timestamptz(6)
+  approvedBy         String?            @map("approved_by") @db.Uuid
+  statusReason       String?            @map("status_reason") @db.VarChar(500)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant         Tenant                          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  challenges     CustomerVerificationChallenge[]
+  logs           CustomerVerificationLog[]
+  passwordResets CustomerPasswordReset[]
+  sessions       AuthSession[]
+  subscriptions  Subscription[]
+  payments       Payment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, email])
+  @@unique([tenantId, customerNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, mobileDigits])
+  @@map("customers")
+}
+
+/// Email OTP challenge. Only an HMAC of the code is stored.
+model CustomerVerificationChallenge {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String          @map("tenant_id") @db.Uuid
+  customerId     String          @map("customer_id") @db.Uuid
+  email          String          @db.VarChar(320)
+  otpHash        String          @map("otp_hash") @db.VarChar(64)
+  expiresAt      DateTime        @map("expires_at") @db.Timestamptz(6)
+  attemptCount   Int             @default(0) @map("attempt_count")
+  verifiedAt     DateTime?       @map("verified_at") @db.Timestamptz(6)
+  status         ChallengeStatus @default(ACTIVE)
+  deliveryStatus DeliveryStatus  @default(QUEUED) @map("delivery_status")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, customerId, status])
+  @@map("customer_verification_challenges")
+}
+
+/// Append-only record of verification outcomes (also feeds OTP rate limits).
+model CustomerVerificationLog {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String            @map("tenant_id") @db.Uuid
+  customerId  String?           @map("customer_id") @db.Uuid
+  email       String            @db.VarChar(320)
+  eventType   VerificationEvent @map("event_type")
+  eventStatus String            @map("event_status") @db.VarChar(20)
+  ipAddress   String?           @map("ip_address") @db.VarChar(64)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer Customer? @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, email, eventType, createdAt])
+  @@index([tenantId, ipAddress, eventType, createdAt])
+  @@map("customer_verification_logs")
+}
+
+model CustomerPasswordReset {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  customerId String    @map("customer_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(6)
+  ipAddress  String?   @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, customerId])
+  @@map("customer_password_resets")
+}
+
+/// Gap-free-ish per-tenant counters for human-readable numbers (CUS-000001, ...).
+model TenantSequence {
+  tenantId     String @map("tenant_id") @db.Uuid
+  sequenceName String @map("sequence_name") @db.VarChar(50)
+  nextValue    BigInt @map("next_value")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, sequenceName])
+  @@map("tenant_sequences")
+}
+
+// ---------------------------------------------------------------- phase 3: goods plans
+
+enum DurationUnit {
+  DAYS
+  WEEKS
+  MONTHS
+  YEARS
+}
+
+enum InstallmentFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  CUSTOM
+}
+
+/// FIXED_DATES: everyone pays on the same calendar dates (batch scheme).
+/// FROM_ENROLLMENT: each subscriber's schedule starts on their enrollment date.
+enum ScheduleType {
+  FIXED_DATES
+  FROM_ENROLLMENT
+}
+
+enum LateFeeType {
+  NONE
+  FIXED_AMOUNT
+  PERCENTAGE
+}
+
+enum LateFeeFrequency {
+  ONE_TIME
+  PER_DAY
+  PER_WEEK
+  PER_MONTH
+}
+
+enum MaturityBenefitType {
+  GOODS_PACKAGE
+  FIXED_GOODS_VALUE
+  CUSTOM_BENEFIT
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum PlanVersionStatus {
+  DRAFT
+  PUBLISHED
+  RETIRED
+}
+
+model GoodsPlan {
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String     @map("tenant_id") @db.Uuid
+  planName           String     @map("plan_name") @db.VarChar(200)
+  description        String?    @db.VarChar(2000)
+  category           String?    @db.VarChar(100)
+  status             PlanStatus @default(DRAFT)
+  /// The version new subscriptions use (composite FK guarantees it belongs to this plan).
+  publishedVersionId String?    @map("published_version_id") @db.Uuid
+  createdBy          String?    @map("created_by") @db.Uuid
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant           Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  versions         PlanVersion[]  @relation("PlanVersions")
+  publishedVersion PlanVersion?   @relation("PublishedVersion", fields: [tenantId, id, publishedVersionId], references: [tenantId, planId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_plans_published_version_fkey")
+  subscriptions    Subscription[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("goods_plans")
+}
+
+/// Immutable once published (DB trigger). Edits create a new version.
+model PlanVersion {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                 String               @map("tenant_id") @db.Uuid
+  planId                   String               @map("plan_id") @db.Uuid
+  versionNumber            Int                  @map("version_number")
+  status                   PlanVersionStatus    @default(DRAFT)
+  /// Agreed payment total; must equal the sum of installment amounts.
+  totalValue               Decimal              @map("total_value") @db.Decimal(12, 2)
+  durationValue            Int                  @map("duration_value")
+  durationUnit             DurationUnit         @map("duration_unit")
+  installmentFrequency     InstallmentFrequency @map("installment_frequency")
+  installmentCount         Int                  @map("installment_count")
+  defaultInstallmentAmount Decimal              @map("default_installment_amount") @db.Decimal(12, 2)
+  scheduleType             ScheduleType         @map("schedule_type")
+  /// FIXED_DATES: first due date. FROM_ENROLLMENT: unused.
+  startDate                DateTime?            @map("start_date") @db.Date
+  enrollmentStartDate      DateTime?            @map("enrollment_start_date") @db.Date
+  enrollmentDeadline       DateTime?            @map("enrollment_deadline") @db.Date
+  gracePeriodDays          Int                  @default(0) @map("grace_period_days")
+  lateFeeType              LateFeeType          @default(NONE) @map("late_fee_type")
+  lateFeeValue             Decimal              @default(0) @map("late_fee_value") @db.Decimal(12, 2)
+  lateFeeFrequency         LateFeeFrequency     @default(ONE_TIME) @map("late_fee_frequency")
+  lateFeeMaxAmount         Decimal?             @map("late_fee_max_amount") @db.Decimal(12, 2)
+  allowPartialPayment      Boolean              @default(false) @map("allow_partial_payment")
+  allowAdvancePayment      Boolean              @default(false) @map("allow_advance_payment")
+  maturityBenefitType      MaturityBenefitType  @map("maturity_benefit_type")
+  /// { description, value? } - what is promised at maturity, in plain words.
+  maturityBenefitConfig    Json                 @map("maturity_benefit_config")
+  /// { en: string[], ta: string[] } - numbered terms shown to customers before they join.
+  termsAndConditions       Json                 @default("{\"en\": [], \"ta\": []}") @map("terms_and_conditions")
+  publishedAt              DateTime?            @map("published_at") @db.Timestamptz(6)
+  publishedBy              String?              @map("published_by") @db.Uuid
+  createdBy                String?              @map("created_by") @db.Uuid
+  createdAt                DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan          GoodsPlan             @relation("PlanVersions", fields: [tenantId, planId], references: [tenantId, id], onDelete: Restrict)
+  publishedFor  GoodsPlan[]           @relation("PublishedVersion")
+  rules         PlanInstallmentRule[]
+  items         PlanItem[]
+  subscriptions Subscription[]
+  terms         SubscriptionTerms[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, planId, id])
+  @@unique([tenantId, planId, versionNumber])
+  @@map("plan_versions")
+}
+
+/// One row per installment. FIXED_DATES uses due_date; FROM_ENROLLMENT uses due_date_rule + due_date_offset.
+model PlanInstallmentRule {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String        @map("tenant_id") @db.Uuid
+  planVersionId     String        @map("plan_version_id") @db.Uuid
+  installmentNumber Int           @map("installment_number")
+  amount            Decimal       @db.Decimal(12, 2)
+  dueDate           DateTime?     @map("due_date") @db.Date
+  dueDateRule       DurationUnit? @map("due_date_rule")
+  dueDateOffset     Int?          @map("due_date_offset")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  version PlanVersion @relation(fields: [tenantId, planVersionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([planVersionId, installmentNumber])
+  @@map("plan_installment_rules")
+}
+
+model PlanItem {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String   @map("tenant_id") @db.Uuid
+  planVersionId       String   @map("plan_version_id") @db.Uuid
+  /// Linked catalogue product (Phase 6); the snapshot fields are authoritative.
+  productId           String?  @map("product_id") @db.Uuid
+  productNameSnapshot String   @map("product_name_snapshot") @db.VarChar(200)
+  quantity            Decimal  @db.Decimal(12, 3)
+  unit                String   @db.VarChar(30)
+  unitValueSnapshot   Decimal? @map("unit_value_snapshot") @db.Decimal(12, 2)
+  sortOrder           Int      @default(0) @map("sort_order")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  version PlanVersion @relation(fields: [tenantId, planVersionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@map("plan_items")
+}
+
+// ---------------------------------------------------------------- phase 4 (core): subscriptions
+
+enum SubscriptionStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ACTIVE
+  COMPLETED
+  /// Closed early by staff: settled for what was paid; remaining EMIs waived.
+  PARTIALLY_COMPLETED
+  CANCELLED
+  SUSPENDED
+  DEFAULTED
+  REJECTED
+}
+
+enum SubscriptionSource {
+  CUSTOMER_PORTAL
+  STAFF
+}
+
+enum InstallmentStatus {
+  UPCOMING
+  DUE
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+model Subscription {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String             @map("tenant_id") @db.Uuid
+  subscriptionNumber String             @map("subscription_number") @db.VarChar(30)
+  customerId         String             @map("customer_id") @db.Uuid
+  planId             String             @map("plan_id") @db.Uuid
+  planVersionId      String             @map("plan_version_id") @db.Uuid
+  status             SubscriptionStatus
+  source             SubscriptionSource
+  applicationDate    DateTime           @map("application_date") @db.Date
+  /// Anchor of the installment schedule (first due date for fixed schedules).
+  startDate          DateTime           @map("start_date") @db.Date
+  maturityDate       DateTime           @map("maturity_date") @db.Date
+  activationDate     DateTime?          @map("activation_date") @db.Date
+  completionDate     DateTime?          @map("completion_date") @db.Date
+  statusReason       String?            @map("status_reason") @db.VarChar(500)
+  approvedBy         String?            @map("approved_by") @db.Uuid
+  createdBy          String?            @map("created_by") @db.Uuid
+  /// Client-supplied key: retries of the same request never create a second subscription.
+  idempotencyKey     String?            @map("idempotency_key") @db.VarChar(100)
+  /// Customer accepted the displayed terms (spec 22).
+  termsAcceptedAt    DateTime?          @map("terms_accepted_at") @db.Timestamptz(6)
+  /// Goods handed over to the member (completed plans only).
+  deliveredAt        DateTime?          @map("delivered_at") @db.Timestamptz(6)
+  deliveredBy        String?            @map("delivered_by") @db.Uuid
+  deliveryNote       String?            @map("delivery_note") @db.VarChar(500)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer     Customer           @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+  plan         GoodsPlan          @relation(fields: [tenantId, planId], references: [tenantId, id], onDelete: Restrict)
+  planVersion  PlanVersion        @relation(fields: [tenantId, planId, planVersionId], references: [tenantId, planId, id], onDelete: Restrict)
+  terms        SubscriptionTerms?
+  items        SubscriptionItem[]
+  installments Installment[]
+  payments     Payment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, subscriptionNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status])
+  @@index([tenantId, applicationDate])
+  @@index([tenantId, customerId])
+  @@map("subscriptions")
+}
+
+/// Frozen copy of the agreed terms. Insert-only.
+model SubscriptionTerms {
+  id                         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                   String               @map("tenant_id") @db.Uuid
+  subscriptionId             String               @unique @map("subscription_id") @db.Uuid
+  planVersionId              String               @map("plan_version_id") @db.Uuid
+  agreedTotalValue           Decimal              @map("agreed_total_value") @db.Decimal(12, 2)
+  agreedDurationValue        Int                  @map("agreed_duration_value")
+  agreedDurationUnit         DurationUnit         @map("agreed_duration_unit")
+  agreedInstallmentFrequency InstallmentFrequency @map("agreed_installment_frequency")
+  agreedInstallmentCount     Int                  @map("agreed_installment_count")
+  /// Complete version config + generated schedule as accepted.
+  termsSnapshot              Json                 @map("terms_snapshot")
+  createdAt                  DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+  planVersion  PlanVersion  @relation(fields: [tenantId, planVersionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, subscriptionId])
+  @@map("subscription_terms")
+}
+
+/// Goods package as agreed. Insert-only.
+model SubscriptionItem {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String   @map("tenant_id") @db.Uuid
+  subscriptionId      String   @map("subscription_id") @db.Uuid
+  productId           String?  @map("product_id") @db.Uuid
+  productNameSnapshot String   @map("product_name_snapshot") @db.VarChar(200)
+  quantity            Decimal  @db.Decimal(12, 3)
+  unit                String   @db.VarChar(30)
+  unitValueSnapshot   Decimal? @map("unit_value_snapshot") @db.Decimal(12, 2)
+  sortOrder           Int      @default(0) @map("sort_order")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("subscription_items")
+}
+
+/// Explicit installment rows generated at subscription creation (never recomputed from the plan).
+model Installment {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String            @map("tenant_id") @db.Uuid
+  subscriptionId    String            @map("subscription_id") @db.Uuid
+  installmentNumber Int               @map("installment_number")
+  dueDate           DateTime          @map("due_date") @db.Date
+  amountDue         Decimal           @map("amount_due") @db.Decimal(12, 2)
+  /// Balance cache; payment allocations (Phase 5) are authoritative.
+  amountPaid        Decimal           @default(0) @map("amount_paid") @db.Decimal(12, 2)
+  status            InstallmentStatus @default(UPCOMING)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+  payments     Payment[]
+
+  @@unique([tenantId, id])
+  @@unique([subscriptionId, installmentNumber])
+  @@index([tenantId, dueDate])
+  @@map("installments")
+}
+
+// ---------------------------------------------------------------- phase 5: manual payments
+
+enum PaymentMode {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CHEQUE
+  CARD
+  OTHER
+}
+
+/// PENDING_VERIFICATION -> VERIFIED | REJECTED; VERIFIED -> REVERSED. Nothing else (DB trigger).
+enum PaymentStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  REVERSED
+}
+
+/// One payment pays exactly one installment (EMI). Never edited or deleted:
+/// mistakes are rejected (before verification) or reversed (after), with a reason.
+/// installments.amount_paid is the cache of VERIFIED payments.
+model Payment {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String        @map("tenant_id") @db.Uuid
+  /// Receipt number, e.g. PAY-000001.
+  paymentNumber  String        @map("payment_number") @db.VarChar(30)
+  subscriptionId String        @map("subscription_id") @db.Uuid
+  installmentId  String        @map("installment_id") @db.Uuid
+  customerId     String        @map("customer_id") @db.Uuid
+  amount         Decimal       @db.Decimal(12, 2)
+  mode           PaymentMode
+  paidOn         DateTime      @map("paid_on") @db.Date
+  /// UPI / bank transaction id, cheque number...
+  reference      String?       @db.VarChar(100)
+  notes          String?       @db.VarChar(500)
+  status         PaymentStatus
+  recordedBy     String        @map("recorded_by") @db.Uuid
+  verifiedBy     String?       @map("verified_by") @db.Uuid
+  verifiedAt     DateTime?     @map("verified_at") @db.Timestamptz(6)
+  /// Who rejected or reversed it, when and why.
+  closedBy       String?       @map("closed_by") @db.Uuid
+  closedAt       DateTime?     @map("closed_at") @db.Timestamptz(6)
+  closedReason   String?       @map("closed_reason") @db.VarChar(500)
+  idempotencyKey String?       @map("idempotency_key") @db.VarChar(100)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+  installment  Installment  @relation(fields: [tenantId, installmentId], references: [tenantId, id], onDelete: Restrict)
+  customer     Customer     @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, paymentNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, paidOn])
+  @@index([tenantId, status])
+  @@index([tenantId, subscriptionId])
+  @@map("payments")
+}
