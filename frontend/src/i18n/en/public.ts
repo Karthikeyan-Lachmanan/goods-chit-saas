@@ -148,6 +148,10 @@ export const tc = {
   subtitle: 'Please read before you join',
   agree: 'I have read and agree to these terms & conditions',
   mustAgree: 'Please read and accept the terms & conditions',
+  /** Phones: terms collapse behind a toggle so the plans stay easy to compare. */
+  view: (n: number) => `View terms & conditions (${n})`,
+  hide: 'Hide terms & conditions',
+  sameForAll: (n: number) => `${n} points · same for every plan · you accept them before joining`,
 };
 
 export const join = {

@@ -1,6 +1,6 @@
 'use client';
 
-import { FileProtectOutlined } from '@ant-design/icons';
+import { DownOutlined, FileProtectOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
@@ -27,6 +27,41 @@ export function termsFor(terms: PlanTermsText | null | undefined, locale: Locale
   const other = terms[otherLocale] ?? [];
   if (mine.length) return { lines: mine, lang: locale, other: other.length ? otherLocale : null };
   return { lines: other, lang: otherLocale, other: null };
+}
+
+/**
+ * Collapsed terms for phones: a single tappable bar that expands into the full card.
+ * `shared` = one bar for all plans (their terms are identical); otherwise a per-plan toggle.
+ */
+export function TermsToggle({ terms, shared }: { terms: PlanTermsText | null | undefined; shared?: boolean }) {
+  const { t, locale } = useI18n();
+  const [open, setOpen] = useState(false);
+  const count = termsFor(terms, locale).lines.length;
+  if (!count) return null;
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        style={{
+          width: '100%', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', font: 'inherit', color: 'inherit', textAlign: 'left',
+          padding: shared ? '14px 16px' : '10px 14px', borderRadius: 14,
+          background: 'linear-gradient(160deg, rgba(251,191,36,0.14), rgba(124,92,255,0.08))', border: '1px solid rgba(251,191,36,0.4)',
+        }}
+      >
+        <FileProtectOutlined style={{ color: GOLD, fontSize: shared ? 20 : 16 }} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontWeight: 700, fontSize: shared ? 15.5 : 14 }}>
+            {shared ? t.tc.title : open ? t.tc.hide : t.tc.view(count)}
+          </span>
+          {shared && <span className="dim" style={{ display: 'block', fontSize: 12.5, marginTop: 2 }}>{t.tc.sameForAll(count)}</span>}
+        </span>
+        <DownOutlined style={{ fontSize: 12, transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} />
+      </button>
+      {open && <div style={{ marginTop: 10 }}><TermsCard terms={terms} compact /></div>}
+    </div>
+  );
 }
 
 /**

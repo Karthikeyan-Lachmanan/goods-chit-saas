@@ -12,11 +12,11 @@ import { rememberedMemberId, useQuickJoin, type MemberView } from '@/features/me
 import { PublicBusinessGate, PublicHeader } from '@/features/membership/PublicBusinessGate';
 import { PlanTerms, ScheduleList } from '@/features/plans/PlanPresentation';
 import { PublicPlanCardView } from '@/features/plans/PublicPlanCard';
-import { TermsCard, termsFor } from '@/features/plans/TermsCard';
+import { TermsCard, TermsToggle, termsFor } from '@/features/plans/TermsCard';
 import { usePublicPlan, usePublicPlans } from '@/features/plans/plans-api';
 import { useI18n } from '@/i18n';
 import { ApiError, errorMessage } from '@/services/api/client';
-import type { PublicBranding } from '@/types/api';
+import type { PublicBranding, PublicPlanCard } from '@/types/api';
 import { formatMoney } from '@/utils/money';
 
 type Step = 'plan' | 'details' | 'done';
@@ -184,6 +184,35 @@ function Done({ view, b, onAnother }: { view: MemberView; b: PublicBranding; onA
   );
 }
 
+// ---------------------------------------------------------------- step: plan (phones)
+
+/**
+ * Compact plan list for small screens. When every plan carries the same terms they
+ * are shown once, collapsed, above the list; otherwise each plan gets its own toggle.
+ */
+function MobilePlanList({ plans, planId, onSelect }: { plans: PublicPlanCard[]; planId: string | null; onSelect: (id: string) => void }) {
+  const { t } = useI18n();
+  const key = (p: PublicPlanCard) => JSON.stringify(p.termsAndConditions ?? null);
+  const shared = plans.length > 1 && plans.every((p) => key(p) === key(plans[0]!));
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {shared && <TermsToggle terms={plans[0]!.termsAndConditions} shared />}
+      <Stagger>
+        <Row gutter={[16, 16]}>
+          {plans.map((p, i) => (
+            <Col key={p.id} xs={24} sm={12}>
+              <div style={{ display: 'grid', gap: 10 }}>
+                <PublicPlanCardView plan={p} index={i} selected={p.id === planId} onSelect={() => onSelect(p.id)} actionLabel={t.plan.chooseThisPlan} />
+                {!shared && <TermsToggle terms={p.termsAndConditions} />}
+              </div>
+            </Col>
+          ))}
+        </Row>
+      </Stagger>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- wizard
 
 function JoinWizard({ b }: { b: PublicBranding }) {
@@ -248,6 +277,10 @@ function JoinWizard({ b }: { b: PublicBranding }) {
                   <Skeleton active />
                 ) : !plans.data?.length ? (
                   <GlassCard padding={48}><Empty description={t.join.noPlans} /></GlassCard>
+                ) : screens.lg === false ? (
+                  // Phones & tablets: plans first, terms collapsed so every plan is easy to scan.
+                  // Customers still read and accept the full terms on the next step before joining.
+                  <MobilePlanList plans={plans.data} planId={planId} onSelect={selectPlan} />
                 ) : (
                   <div style={{ display: 'grid', gap: 22 }}>
                     {plans.data.map((p, i) => (
@@ -259,17 +292,7 @@ function JoinWizard({ b }: { b: PublicBranding }) {
                           </Col>
                           {termsFor(p.termsAndConditions, locale).lines.length > 0 && (
                             <Col xs={24} lg={15}>
-                              <TermsCard
-                                terms={p.termsAndConditions}
-                                footer={
-                                  // On phones the terms come after the plan card: choose after reading.
-                                  !screens.lg && (
-                                    <Button type="primary" block size="large" icon={<ArrowRightOutlined />} iconPlacement="end" onClick={() => selectPlan(p.id)}>
-                                      {t.plan.chooseThisPlan}
-                                    </Button>
-                                  )
-                                }
-                              />
+                              <TermsCard terms={p.termsAndConditions} />
                             </Col>
                           )}
                         </Row>
