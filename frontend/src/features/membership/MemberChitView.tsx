@@ -4,13 +4,14 @@ import { CalendarOutlined, CheckCircleFilled, ClockCircleOutlined, CopyOutlined,
 import { Alert, App, Button, Col, Progress, Row, Tooltip } from 'antd';
 import type { ReactNode } from 'react';
 import { GlassCard } from '@/components/common/Glass';
-import { StatusPill } from '@/components/common/StatusPill';
+import { ink, StatusPill } from '@/components/common/StatusPill';
 import { useI18n } from '@/i18n';
 import { ScheduleList } from '@/features/plans/PlanPresentation';
 import { TermsCard } from '@/features/plans/TermsCard';
 import { formatDate } from '@/utils/format';
 import { formatMoney } from '@/utils/money';
 import type { MemberView } from './membership-api';
+import { alpha } from '@/utils/color';
 
 /** Big, copyable member ID. */
 export function MemberIdBadge({ id, size = 'large' }: { id: string; size?: 'large' | 'small' }) {
@@ -18,7 +19,7 @@ export function MemberIdBadge({ id, size = 'large' }: { id: string; size?: 'larg
   const { t } = useI18n();
   const copy = () => navigator.clipboard?.writeText(id).then(() => message.success(t.member.copied), () => undefined);
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: size === 'large' ? '12px 18px' : '6px 12px', borderRadius: 14, background: 'rgba(124,92,255,0.14)', border: '1px dashed rgba(167,139,250,0.6)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: size === 'large' ? '12px 18px' : '6px 12px', borderRadius: 14, background: 'rgb(var(--violet-rgb) / 0.14)', border: '1px dashed rgb(var(--violet-2-rgb) / 0.6)' }}>
       <span className="mono" style={{ fontSize: size === 'large' ? 26 : 15, fontWeight: 800, letterSpacing: '0.04em' }}>{id}</span>
       <Tooltip title={t.member.copy}><Button type="text" size="small" icon={<CopyOutlined />} onClick={copy} aria-label={t.member.copyLabel} /></Tooltip>
     </span>
@@ -27,8 +28,8 @@ export function MemberIdBadge({ id, size = 'large' }: { id: string; size?: 'larg
 
 function Tile({ icon, label, value, hint, tone }: { icon: ReactNode; label: string; value: ReactNode; hint?: ReactNode; tone: string }) {
   return (
-    <div style={{ height: '100%', padding: 16, borderRadius: 16, background: `linear-gradient(135deg, ${tone}1c, rgba(255,255,255,0.02))`, border: `1px solid ${tone}33` }}>
-      <div className="dim" style={{ fontSize: 12.5, display: 'flex', gap: 6, alignItems: 'center' }}><span style={{ color: tone }}>{icon}</span>{label}</div>
+    <div style={{ height: '100%', padding: 16, borderRadius: 16, background: `linear-gradient(135deg, ${alpha(tone, 0.11)}, var(--surface-1))`, border: `1px solid ${alpha(tone, 0.2)}` }}>
+      <div className="dim" style={{ fontSize: 12.5, display: 'flex', gap: 6, alignItems: 'center' }}><span style={{ color: ink(tone) }}>{icon}</span>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em', marginTop: 4 }}>{value}</div>
       {hint && <div className="dim" style={{ fontSize: 12.5, marginTop: 2 }}>{hint}</div>}
     </div>
@@ -81,7 +82,7 @@ export function MemberChitView({ view, businessName }: { view: MemberView; busin
 
             <Row gutter={[12, 12]}>
               <Col xs={12} lg={6}>
-                <Tile icon={<CalendarOutlined />} tone="#7c5cff" label={m.monthlyEmi} value={formatMoney(c?.defaultInstallmentAmount)} hint={m.emiRange(s?.installmentCount ?? 0, formatDate(p.startDate), formatDate(p.installments.at(-1)?.dueDate ?? p.maturityDate))} />
+                <Tile icon={<CalendarOutlined />} tone="var(--violet)" label={m.monthlyEmi} value={formatMoney(c?.defaultInstallmentAmount)} hint={m.emiRange(s?.installmentCount ?? 0, formatDate(p.startDate), formatDate(p.installments.at(-1)?.dueDate ?? p.maturityDate))} />
               </Col>
               <Col xs={12} lg={6}>
                 <Tile icon={<CheckCircleFilled />} tone="#34d399" label={m.paidSoFar} value={formatMoney(s?.totalPaid)} hint={m.paidOf(s?.installmentsPaid ?? 0, s?.installmentCount ?? 0)} />
@@ -115,10 +116,10 @@ export function MemberChitView({ view, businessName }: { view: MemberView; busin
                 <span className="dim"><WalletOutlined /> {m.paidOfTotal(formatMoney(s?.totalPaid), formatMoney(s?.totalDue))}</span>
                 <span className="dim">{m.balance(formatMoney(s?.outstanding))}</span>
               </div>
-              <Progress percent={paidPct} showInfo={false} strokeColor={{ from: '#7c5cff', to: '#34d399' }} />
+              <Progress percent={paidPct} showInfo={false} strokeColor={{ from: 'var(--violet)', to: 'var(--c-green)' }} />
             </div>
             {c?.maturityBenefitDescription && (
-              <div style={{ marginTop: 12, fontSize: 13.5 }}><GiftOutlined style={{ color: '#fbbf24' }} /> {c.maturityBenefitDescription}</div>
+              <div style={{ marginTop: 12, fontSize: 13.5 }}><GiftOutlined style={{ color: 'var(--c-amber)' }} /> {c.maturityBenefitDescription}</div>
             )}
           </GlassCard>
 
@@ -134,7 +135,7 @@ export function MemberChitView({ view, businessName }: { view: MemberView; busin
         <GlassCard title={m.earlierPlans} padding={22}>
           <div style={{ display: 'grid', gap: 8 }}>
             {view.history.map((h) => (
-              <div key={h.subscriptionNumber} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.035)' }}>
+              <div key={h.subscriptionNumber} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--surface-1)' }}>
                 <span><strong>{h.planName}</strong> <span className="dim mono" style={{ fontSize: 12 }}>{h.subscriptionNumber}</span></span>
                 <StatusPill status={h.status} />
               </div>

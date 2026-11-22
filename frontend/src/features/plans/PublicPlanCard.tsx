@@ -4,16 +4,19 @@ import { ArrowRightOutlined, CheckCircleFilled, GiftOutlined } from '@ant-design
 import { Button } from 'antd';
 import { motion } from 'framer-motion';
 import { fadeUp } from '@/components/common/Glass';
+import { ink } from '@/components/common/StatusPill';
 import type { PublicPlanCard } from '@/types/api';
 import { formatDate } from '@/utils/format';
 import { useI18n } from '@/i18n';
 import { durationText, formatMoney, perFrequency } from '@/utils/money';
+import { alpha } from '@/utils/color';
 
+/** Card accent pairs; theme variables, so they are orange on the bright pages. */
 const ACCENTS = [
-  ['#7c5cff', '#22d3ee'],
-  ['#db2777', '#fbbf24'],
-  ['#059669', '#22d3ee'],
-  ['#2563eb', '#a78bfa'],
+  ['var(--violet)', 'var(--cyan-2)'],
+  ['var(--pink)', 'var(--pink-2)'],
+  ['var(--plan-3a)', 'var(--plan-3b)'],
+  ['var(--plan-4a)', 'var(--plan-4b)'],
 ];
 
 /** Premium plan card for the public catalogue and the join wizard. */
@@ -48,12 +51,12 @@ export function PublicPlanCardView({
         outline: selected ? `2px solid ${a}` : undefined, boxShadow: selected ? `0 24px 60px -24px ${a}` : undefined,
       }}
     >
-      <div style={{ padding: '22px 22px 18px', background: `linear-gradient(135deg, ${a}33, ${b}14)`, borderBottom: '1px solid rgba(255,255,255,0.06)', position: 'relative' }}>
-        {selected && <CheckCircleFilled style={{ position: 'absolute', top: 16, right: 16, fontSize: 22, color: '#34d399' }} aria-label={t.plan.selected} />}
+      <div style={{ padding: '22px 22px 18px', background: `linear-gradient(135deg, ${alpha(a, 0.2)}, ${alpha(b, 0.08)})`, borderBottom: '1px solid var(--line)', position: 'relative' }}>
+        {selected && <CheckCircleFilled style={{ position: 'absolute', top: 16, right: 16, fontSize: 22, color: 'var(--c-green)' }} aria-label={t.plan.selected} />}
         {plan.category && <div className="eyebrow" style={{ padding: '3px 10px', fontSize: 10.5, marginBottom: 12 }}>{plan.category}</div>}
         <div style={{ fontWeight: 800, fontSize: 19, letterSpacing: '-0.015em', paddingRight: 26 }}>{plan.planName}</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 14 }}>
-          <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', background: `linear-gradient(120deg, #fff, ${b})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+          <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', background: `linear-gradient(120deg, var(--text-strong), ${ink(b)})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             {per ? formatMoney(plan.defaultInstallmentAmount) : formatMoney(plan.totalValue)}
           </span>
           <span className="dim">{per ? t.plan.perPeriod(per) : t.plan.total}</span>
@@ -65,12 +68,12 @@ export function PublicPlanCardView({
       </div>
       <div style={{ padding: '18px 22px 22px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-          <GiftOutlined style={{ color: b, marginTop: 4 }} />
+          <GiftOutlined style={{ color: ink(b), marginTop: 4 }} />
           <div>
             <div style={{ fontWeight: 600 }}>{plan.maturityBenefitDescription}</div>
             {plan.maturityValue ? (
               <div style={{ fontSize: 12.5, marginTop: 2 }}>
-                <strong style={{ color: '#34d399' }}>{t.plan.getValue(formatMoney(plan.maturityValue))}</strong>
+                <strong style={{ color: 'var(--c-green)' }}>{t.plan.getValue(formatMoney(plan.maturityValue))}</strong>
                 {plan.bonusAmount && Number(plan.bonusAmount) > 0 && <span className="dim"> · {t.plan.includesBonus(formatMoney(plan.bonusAmount))}</span>}
               </div>
             ) : (
@@ -81,7 +84,7 @@ export function PublicPlanCardView({
         {plan.items.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {plan.items.slice(0, 4).map((i, idx) => (
-              <span key={idx} style={{ fontSize: 12, padding: '3px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.06)' }}>
+              <span key={idx} style={{ fontSize: 12, padding: '3px 10px', borderRadius: 999, background: 'var(--line)' }}>
                 {Number(i.quantity)} × {i.name}
               </span>
             ))}

@@ -17,7 +17,7 @@ export function Splash({ label }: { label?: string }) {
             transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}
             style={{
               position: 'absolute', inset: 0, borderRadius: '50%',
-              background: 'conic-gradient(from 0deg, transparent 0 55%, #7c5cff, #22d3ee, transparent 95%)',
+              background: 'conic-gradient(from 0deg, transparent 0 55%, var(--violet), var(--cyan-2), transparent 95%)',
               WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))',
               mask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))',
             }}

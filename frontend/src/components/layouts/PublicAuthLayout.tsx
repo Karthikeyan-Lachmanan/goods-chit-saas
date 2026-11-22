@@ -4,11 +4,11 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useApplyBranding } from '@/features/customers/public-api';
+import { SupportContacts } from '@/features/customers/SupportContacts';
 import { PLATFORM_NAME } from '@/services/tenant/host-context';
 import type { PublicBranding } from '@/types/api';
 import { BrandMark } from '../common/BrandMark';
 import { LanguageSwitch } from '../common/LanguageSwitch';
-import { useI18n } from '@/i18n';
 
 /** Centered glass card used by registration, verification, sign-in and password pages. */
 export function PublicAuthLayout({
@@ -27,12 +27,11 @@ export function PublicAuthLayout({
   width?: number;
 }) {
   useApplyBranding(branding);
-  const { t } = useI18n();
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'clamp(20px, 5vw, 56px) 16px', position: 'relative' }}>
       <div style={{ position: 'absolute', top: 16, right: 16 }}><LanguageSwitch size="small" /></div>
       <Link href="/" style={{ color: 'inherit', textDecoration: 'none', marginBottom: 'clamp(22px, 4vw, 40px)' }}>
-        <BrandMark label={branding?.displayName ?? PLATFORM_NAME} />
+        <BrandMark label={branding?.displayName ?? PLATFORM_NAME} logoUrl={branding?.logoUrl} />
       </Link>
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -46,11 +45,7 @@ export function PublicAuthLayout({
         {children}
       </motion.div>
       {footer && <div style={{ marginTop: 22, fontSize: 13.5, textAlign: 'center' }}>{footer}</div>}
-      {branding && (branding.supportEmail || branding.supportPhone) && (
-        <div className="dim" style={{ marginTop: 18, fontSize: 12.5, textAlign: 'center' }}>
-          {t.auth.needHelp} {[branding.supportEmail, branding.supportPhone].filter(Boolean).join(' · ')}
-        </div>
-      )}
+      {branding && <SupportContacts b={branding} showEmail style={{ marginTop: 22 }} />}
     </div>
   );
 }

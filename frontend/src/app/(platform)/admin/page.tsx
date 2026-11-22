@@ -63,7 +63,7 @@ export default function PlatformOverview() {
                   {recent.data.items.map((t) => (
                     <Link key={t.id} href={`/admin/tenants/${t.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 12px', borderRadius: 14, transition: 'background .2s' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface-2)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
                         <Avatar shape="square" size={40} style={{ borderRadius: 12, background: 'linear-gradient(135deg,#312e81,#7c5cff)', fontWeight: 700 }}>{initials(t.tenantName)}</Avatar>

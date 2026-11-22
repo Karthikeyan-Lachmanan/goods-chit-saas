@@ -16,7 +16,7 @@ import { useI18n } from '@/i18n';
 import { useAuth } from '@/services/auth/AuthProvider';
 
 const UPCOMING = [
-  { icon: <WalletOutlined />, key: 'collections', tone: '#f472b6' },
+  { icon: <WalletOutlined />, key: 'collections', tone: 'var(--pink-2)' },
   { icon: <CarOutlined />, key: 'fulfilment', tone: '#34d399' },
   { icon: <BarChartOutlined />, key: 'reports', tone: '#fbbf24' },
 ] as const;
@@ -30,7 +30,7 @@ interface Task {
   hint: string;
 }
 
-const ROW_STYLE = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, color: 'inherit', textDecoration: 'none', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' } as const;
+const ROW_STYLE = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, color: 'inherit', textDecoration: 'none', background: 'var(--surface-1)', border: '1px solid var(--surface-2)' } as const;
 
 function Checklist({ tasks }: { tasks: Task[] }) {
   const { t: tr } = useI18n();
@@ -44,8 +44,8 @@ function Checklist({ tasks }: { tasks: Task[] }) {
           percent={pct}
           size={116}
           strokeWidth={8}
-          strokeColor={{ '0%': '#7c5cff', '100%': '#22d3ee' }}
-          railColor="rgba(255,255,255,0.06)"
+          strokeColor={{ '0%': 'var(--violet)', '100%': 'var(--cyan-2)' }}
+          railColor="var(--line)"
           format={(p) => <span style={{ fontWeight: 800, fontSize: 24 }}>{p}%</span>}
         />
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, flex: 1, minWidth: 240, display: 'grid', gap: 8 }}>
@@ -53,9 +53,9 @@ function Checklist({ tasks }: { tasks: Task[] }) {
             const body = (
               <>
                 {t.done ? (
-                  <CheckCircleFilled style={{ color: '#34d399', fontSize: 18 }} aria-label={tr.dashboard.done} />
+                  <CheckCircleFilled style={{ color: 'var(--c-green)', fontSize: 18 }} aria-label={tr.dashboard.done} />
                 ) : (
-                  <span aria-label={tr.dashboard.todo} style={{ width: 18, height: 18, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.22)', display: 'inline-block' }} />
+                  <span aria-label={tr.dashboard.todo} style={{ width: 18, height: 18, borderRadius: '50%', border: '2px solid var(--line-strong)', display: 'inline-block' }} />
                 )}
                 <span style={{ flex: 1 }}>
                   <span style={{ display: 'block', fontWeight: 600, textDecoration: t.done ? 'line-through' : undefined, opacity: t.done ? 0.6 : 1 }}>{t.label}</span>
@@ -79,10 +79,10 @@ function Checklist({ tasks }: { tasks: Task[] }) {
 function SettingTile({ icon, label, on, href }: { icon: ReactNode; label: string; on: boolean | undefined; href: string }) {
   const { t } = useI18n();
   return (
-    <Link href={href} style={{ color: 'inherit', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
-      <span style={{ fontSize: 17, color: '#a78bfa', display: 'inline-flex' }}>{icon}</span>
+    <Link href={href} style={{ color: 'inherit', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'var(--surface-1)', border: '1px solid var(--surface-2)' }}>
+      <span style={{ fontSize: 17, color: 'var(--c-violet)', display: 'inline-flex' }}>{icon}</span>
       <span style={{ flex: 1, fontWeight: 600 }}>{label}</span>
-      <span style={{ fontSize: 12.5, fontWeight: 700, color: on ? '#34d399' : 'rgba(226,232,255,0.5)' }}>{on === undefined ? '—' : on ? t.dashboard.on : t.dashboard.off}</span>
+      <span style={{ fontSize: 12.5, fontWeight: 700, color: on ? 'var(--c-green)' : 'var(--text-dim)' }}>{on === undefined ? '—' : on ? t.dashboard.on : t.dashboard.off}</span>
     </Link>
   );
 }
@@ -118,7 +118,7 @@ export default function ConsoleOverview() {
       <PageHeader
         eyebrow={me?.role?.roleName}
         title={<>{d.welcome}<span className="text-gradient">{me?.user.name.split(' ')[0]}</span></>}
-        subtitle={<>{d.workingIn}<strong style={{ color: '#fff' }}>{me?.tenant?.tenantName}</strong></>}
+        subtitle={<>{d.workingIn}<strong style={{ color: 'var(--text-strong)' }}>{me?.tenant?.tenantName}</strong></>}
       />
       <Stagger>
         <Row gutter={[18, 18]}>
@@ -147,7 +147,7 @@ export default function ConsoleOverview() {
             <Col xs={24} xl={canStaff ? 10 : 24}>
               <GlassCard title={d.registration} style={{ height: '100%' }}>
                 {primary && (
-                  <div style={{ marginBottom: 14, padding: '12px 14px', borderRadius: 14, background: 'rgba(124,92,255,0.08)', border: '1px solid rgba(124,92,255,0.22)' }}>
+                  <div style={{ marginBottom: 14, padding: '12px 14px', borderRadius: 14, background: 'rgb(var(--violet-rgb) / 0.08)', border: '1px solid rgb(var(--violet-rgb) / 0.22)' }}>
                     <div className="dim" style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{d.portal}</div>
                     <Typography.Link className="mono" href={`${window.location.protocol}//${primary.domain}${port}`} target="_blank" copyable={{ text: `${window.location.protocol}//${primary.domain}${port}` }} style={{ fontWeight: 700 }}>
                       {primary.domain}
@@ -172,7 +172,7 @@ export default function ConsoleOverview() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 + i * 0.05 }}
-                    style={{ padding: 16, borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: 12 }}
+                    style={{ padding: 16, borderRadius: 16, background: 'var(--surface-1)', border: '1px dashed var(--line-strong)', display: 'flex', alignItems: 'center', gap: 12 }}
                   >
                     <span style={{ color: m.tone, fontSize: 18, display: 'inline-flex' }}>{m.icon}</span>
                     <span style={{ fontWeight: 600 }}>{d.upcoming[m.key]}</span>

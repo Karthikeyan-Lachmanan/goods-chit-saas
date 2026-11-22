@@ -51,7 +51,7 @@ function ForgotInner() {
       {sentTo ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <Result
-            icon={<SendOutlined style={{ color: '#a78bfa' }} />}
+            icon={<SendOutlined style={{ color: 'var(--c-violet)' }} />}
             title={a.forgot.inbox}
             subTitle={a.forgot.sent(sentTo)}
           />

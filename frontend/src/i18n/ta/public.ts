@@ -58,6 +58,10 @@ export const site: typeof enSite = {
     chitTitle: 'என் சீட்டு',
     chitSubtitle: 'உங்கள் சீட்டைப் பார்க்க நிறுவன ஐடியை உள்ளிடவும்.',
   },
+  support: {
+    title: 'உதவி தேவையா? எங்களை அழைக்கவும்',
+    call: (n) => `${n} எண்ணை அழை`,
+  },
 };
 
 export const plan: typeof enPlan = {

@@ -1,5 +1,6 @@
 'use client';
 
+import { ink } from '@/components/common/StatusPill';
 import { CalendarOutlined, CheckCircleFilled, GiftOutlined, TeamOutlined, TrophyOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, App, Avatar, Button, DatePicker, Empty, Form, Modal, Select, Skeleton, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -12,6 +13,7 @@ import { errorMessage } from '@/services/api/client';
 import type { CustomerStatus, PlanListItem } from '@/types/api';
 import { formatDate, initials } from '@/utils/format';
 import { formatMoney } from '@/utils/money';
+import { alpha } from '@/utils/color';
 
 export interface EnrollCustomer {
   id: string;
@@ -26,7 +28,7 @@ interface Values {
   startDate?: Dayjs;
 }
 
-const ACCENTS = ['#7c5cff', '#22d3ee', '#f472b6', '#34d399', '#fbbf24'];
+const ACCENTS = ['var(--violet)', '#22d3ee', 'var(--pink-2)', '#34d399', '#fbbf24'];
 
 /** One-line plan figures: ₹1,000/month × 12 · chit value ₹14,000. */
 function PlanTile({ plan, selected, onSelect, index }: { plan: PlanListItem; selected: boolean; onSelect: () => void; index: number }) {
@@ -41,12 +43,12 @@ function PlanTile({ plan, selected, onSelect, index }: { plan: PlanListItem; sel
       style={{
         all: 'unset', cursor: 'pointer', display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center',
         padding: '12px 14px', borderRadius: 14, transition: 'all .18s ease',
-        background: selected ? `${accent}1f` : 'rgba(255,255,255,0.035)',
-        border: `1px solid ${selected ? accent : 'rgba(255,255,255,0.07)'}`,
+        background: selected ? `${alpha(accent, 0.12)}` : 'var(--surface-1)',
+        border: `1px solid ${selected ? accent : 'var(--line)'}`,
         boxShadow: selected ? `0 10px 30px -18px ${accent}` : undefined,
       }}
     >
-      <span style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: `${accent}26`, color: accent, fontSize: 18 }}>
+      <span style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: `${alpha(accent, 0.15)}`, color: ink(accent), fontSize: 18 }}>
         {selected ? <CheckCircleFilled /> : <GiftOutlined />}
       </span>
       <span style={{ minWidth: 0 }}>
@@ -57,7 +59,7 @@ function PlanTile({ plan, selected, onSelect, index }: { plan: PlanListItem; sel
         </span>
       </span>
       <span style={{ textAlign: 'right' }}>
-        <span style={{ display: 'block', fontWeight: 800, color: v.maturityValue ? '#34d399' : undefined }}>{formatMoney(v.maturityValue ?? v.totalValue)}</span>
+        <span style={{ display: 'block', fontWeight: 800, color: v.maturityValue ? 'var(--c-green)' : undefined }}>{formatMoney(v.maturityValue ?? v.totalValue)}</span>
         <span className="dim" style={{ fontSize: 11.5 }}>{v.maturityValue ? t.enroll.chitValue : t.enroll.total}</span>
       </span>
     </button>
@@ -69,7 +71,7 @@ function PlanSummary({ plan, members }: { plan: PlanListItem; members: number })
   const e = t.enroll;
   const v = plan.published!;
   return (
-    <div style={{ padding: 14, borderRadius: 14, background: 'linear-gradient(135deg, rgba(52,211,153,0.12), rgba(124,92,255,0.08))', border: '1px solid rgba(52,211,153,0.25)', display: 'grid', gap: 6 }}>
+    <div style={{ padding: 14, borderRadius: 14, background: 'linear-gradient(135deg, rgba(52,211,153,0.12), rgb(var(--violet-rgb) / 0.08))', border: '1px solid rgba(52,211,153,0.25)', display: 'grid', gap: 6 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <strong>{plan.planName}</strong>
         <Tag icon={<TeamOutlined />} style={{ marginInlineEnd: 0 }}>{e.alreadyJoined(plan.subscriptions.total)}</Tag>
@@ -78,7 +80,7 @@ function PlanSummary({ plan, members }: { plan: PlanListItem; members: number })
         <span><CalendarOutlined className="dim" /> {formatMoney(v.defaultInstallmentAmount)} × {v.installmentCount} = {formatMoney(v.totalValue)}</span>
         {v.firstDueDate && v.scheduleType === 'FIXED_DATES' && <span className="dim">{e.firstEmi(formatDate(v.firstDueDate))}</span>}
         {v.maturityValue && (
-          <span><TrophyOutlined style={{ color: '#34d399' }} /> <strong style={{ color: '#34d399' }}>{formatMoney(v.maturityValue)}</strong>{v.bonusAmount && <span className="dim">{e.inclBonus(formatMoney(v.bonusAmount))}</span>}</span>
+          <span><TrophyOutlined style={{ color: 'var(--c-green)' }} /> <strong style={{ color: 'var(--c-green)' }}>{formatMoney(v.maturityValue)}</strong>{v.bonusAmount && <span className="dim">{e.inclBonus(formatMoney(v.bonusAmount))}</span>}</span>
         )}
       </div>
       {members > 1 && <div className="dim" style={{ fontSize: 12.5 }}>{e.eachGets(members)}</div>}
@@ -179,7 +181,7 @@ export function NewSubscriptionModal({
       searchLabel: `${c.name} ${c.customerNumber} ${c.mobileNumber ?? ''}`,
       render: (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Avatar size={26} style={{ background: 'linear-gradient(135deg,#4c1d95,#7c5cff)', fontSize: 11, fontWeight: 700, flex: 'none' }}>{initials(c.name)}</Avatar>
+          <Avatar size={26} style={{ background: 'linear-gradient(135deg, var(--violet-deep), var(--violet))', fontSize: 11, fontWeight: 700, flex: 'none' }}>{initials(c.name)}</Avatar>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ fontWeight: 600 }}>{c.name}</span> <span className="dim mono" style={{ fontSize: 12 }}>{c.customerNumber}</span>
             {c.mobileNumber && <span className="dim" style={{ fontSize: 12 }}> · {c.mobileNumber}</span>}
@@ -217,8 +219,8 @@ export function NewSubscriptionModal({
       )}
       <Form form={form} layout="vertical" requiredMark={false}>
         {customer ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.04)', marginBottom: 18 }}>
-            <Avatar style={{ background: 'linear-gradient(135deg,#4c1d95,#7c5cff)', fontWeight: 700 }}>{initials(customer.name)}</Avatar>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, background: 'var(--surface-2)', marginBottom: 18 }}>
+            <Avatar style={{ background: 'linear-gradient(135deg, var(--violet-deep), var(--violet))', fontWeight: 700 }}>{initials(customer.name)}</Avatar>
             <div><div style={{ fontWeight: 700 }}>{customer.name}</div><div className="dim mono" style={{ fontSize: 12 }}>{customer.customerNumber}</div></div>
           </div>
         ) : (

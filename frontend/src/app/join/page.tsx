@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { GlassCard, Stagger } from '@/components/common/Glass';
+import { SupportContacts } from '@/features/customers/SupportContacts';
 import { MemberChitView, MemberIdBadge } from '@/features/membership/MemberChitView';
 import { rememberedMemberId, useQuickJoin, type MemberView } from '@/features/membership/membership-api';
 import { PublicBusinessGate, PublicHeader } from '@/features/membership/PublicBusinessGate';
@@ -125,7 +126,7 @@ function DetailsStep({ planId, onBack, onJoined }: { planId: string; onBack: () 
               <Col xs={12} md={9}><Form.Item name="state" label={d.state} rules={[{ max: 100 }]}><Input autoComplete="address-level1" /></Form.Item></Col>
               <Col xs={24} md={6}><Form.Item name="postalCode" label={d.pin} rules={[{ max: 20 }]}><Input inputMode="numeric" autoComplete="postal-code" /></Form.Item></Col>
             </Row>
-            <div style={{ padding: 14, borderRadius: 14, background: 'rgba(124,92,255,0.08)', border: '1px solid rgba(124,92,255,0.25)', marginBottom: 18 }}>
+            <div style={{ padding: 14, borderRadius: 14, background: 'rgb(var(--violet-rgb) / 0.08)', border: '1px solid rgb(var(--violet-rgb) / 0.25)', marginBottom: 18 }}>
               <Form.Item name="agree" valuePropName="checked" style={{ marginBottom: 0 }} rules={[mustBeChecked(t.common.errors.terms_not_accepted!)]}>
                 <Checkbox>{d.agreeToPay(formatMoney(c.defaultInstallmentAmount), c.installmentCount, formatMoney(c.totalValue))}</Checkbox>
               </Form.Item>
@@ -163,7 +164,7 @@ function Done({ view, b, onAnother }: { view: MemberView; b: PublicBranding; onA
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <GlassCard padding={36} style={{ textAlign: 'center' }}>
-        <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} style={{ fontSize: 60, color: '#34d399' }}>
+        <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} style={{ fontSize: 60, color: 'var(--c-green)' }}>
           <SafetyCertificateFilled />
         </motion.div>
         <h2 style={{ fontSize: 26, fontWeight: 800, margin: '8px 0 4px' }}>{pending ? d.signedUp : d.youAreIn}</h2>
@@ -172,7 +173,7 @@ function Done({ view, b, onAnother }: { view: MemberView; b: PublicBranding; onA
         </p>
         <MemberIdBadge id={view.member.memberId} />
         <p style={{ margin: '16px auto 0', maxWidth: 460, fontSize: 13.5 }} className="dim">
-          <strong style={{ color: '#fff' }}>{d.saveIt}</strong> {d.saveHint}
+          <strong style={{ color: 'var(--text-strong)' }}>{d.saveIt}</strong> {d.saveHint}
         </p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 }}>
           <Link href={`/my-chit?id=${encodeURIComponent(view.member.memberId)}`}><Button type="primary" size="large" icon={<SearchOutlined />}>{d.openMyChit}</Button></Link>
@@ -180,6 +181,7 @@ function Done({ view, b, onAnother }: { view: MemberView; b: PublicBranding; onA
         </div>
       </GlassCard>
       <MemberChitView view={view} businessName={b.displayName} />
+      <SupportContacts b={b} style={{ marginTop: 6 }} />
     </div>
   );
 }
@@ -320,6 +322,7 @@ function JoinWizard({ b }: { b: PublicBranding }) {
           )}
         </>
       )}
+      {step !== 'done' && <SupportContacts b={b} style={{ marginTop: 30 }} />}
     </div>
   );
 }

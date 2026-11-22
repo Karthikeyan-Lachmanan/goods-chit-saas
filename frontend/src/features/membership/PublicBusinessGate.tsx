@@ -80,7 +80,7 @@ export function PublicBusinessGate(props: { children: (b: PublicBranding) => Rea
 export function PublicHeader({ b, right }: { b: PublicBranding; right?: ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 4px', gap: 12, flexWrap: 'wrap' }}>
-      <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}><BrandMark label={b.displayName} /></Link>
+      <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}><BrandMark label={b.displayName} logoUrl={b.logoUrl} /></Link>
       <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <LanguageSwitch size="small" />
         {right}

@@ -5,6 +5,7 @@ import { Tooltip } from 'antd';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
+import { ink } from '../common/StatusPill';
 
 export interface StatusSegment {
   key: string;
@@ -16,9 +17,9 @@ export interface StatusSegment {
 }
 
 export const TENANT_STATUS_SEGMENTS = (counts: { ACTIVE: number; SUSPENDED: number; DEACTIVATED: number }): StatusSegment[] => [
-  { key: 'ACTIVE', label: 'Active', value: counts.ACTIVE, color: '#34d399', icon: <CheckCircleFilled /> },
-  { key: 'SUSPENDED', label: 'Suspended', value: counts.SUSPENDED, color: '#fbbf24', icon: <ExclamationCircleFilled /> },
-  { key: 'DEACTIVATED', label: 'Deactivated', value: counts.DEACTIVATED, color: '#fb7185', icon: <StopFilled /> },
+  { key: 'ACTIVE', label: 'Active', value: counts.ACTIVE, color: 'var(--c-green)', icon: <CheckCircleFilled /> },
+  { key: 'SUSPENDED', label: 'Suspended', value: counts.SUSPENDED, color: 'var(--c-amber)', icon: <ExclamationCircleFilled /> },
+  { key: 'DEACTIVATED', label: 'Deactivated', value: counts.DEACTIVATED, color: 'var(--c-red)', icon: <StopFilled /> },
 ];
 
 /**
@@ -39,7 +40,7 @@ export function StatusBreakdown({ segments: raw, unit = 'tenants' }: { segments:
       <div
         role="img"
         aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(', ')}
-        style={{ display: 'flex', gap: 2, height: 14, borderRadius: 4, overflow: 'hidden', background: 'rgba(255,255,255,0.05)' }}
+        style={{ display: 'flex', gap: 2, height: 14, borderRadius: 4, overflow: 'hidden', background: 'var(--surface-2)' }}
       >
         {visible.map((s, i) => (
           <Tooltip key={s.key} title={<span><strong>{s.label}</strong> · {s.value} {unit} ({pct(s.value)}%)</span>}>
@@ -54,8 +55,8 @@ export function StatusBreakdown({ segments: raw, unit = 'tenants' }: { segments:
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: '18px 0 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))', gap: 12 }}>
         {segments.map((s) => (
-          <li key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-            <span style={{ color: s.color, fontSize: 16, display: 'inline-flex' }} aria-hidden>{s.icon}</span>
+          <li key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--surface-1)', border: '1px solid var(--line)' }}>
+            <span style={{ color: ink(s.color), fontSize: 16, display: 'inline-flex' }} aria-hidden>{s.icon}</span>
             <span style={{ minWidth: 0 }}>
               <span className="dim" style={{ display: 'block', fontSize: 12.5 }}>{s.label}</span>
               <span style={{ fontWeight: 700, fontSize: 17 }}>{s.value}</span>

@@ -22,7 +22,7 @@ export function MyPlans() {
       {isLoading ? (
         <Skeleton active paragraph={{ rows: 3 }} />
       ) : !items.length ? (
-        <Empty image={<GiftOutlined style={{ fontSize: 46, color: '#a78bfa' }} />} description={x.noPlans}>
+        <Empty image={<GiftOutlined style={{ fontSize: 46, color: 'var(--c-violet)' }} />} description={x.noPlans}>
           <Link href="/join"><Button type="primary" icon={<ArrowRightOutlined />} iconPlacement="end">{x.browse}</Button></Link>
         </Empty>
       ) : (
@@ -33,7 +33,7 @@ export function MyPlans() {
               <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <Link
                   href={`/portal/subscriptions/${s.id}`}
-                  style={{ display: 'block', color: 'inherit', textDecoration: 'none', padding: 16, borderRadius: 16, background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.07)' }}
+                  style={{ display: 'block', color: 'inherit', textDecoration: 'none', padding: 16, borderRadius: 16, background: 'var(--surface-1)', border: '1px solid var(--line)' }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ minWidth: 0 }}>
@@ -46,11 +46,11 @@ export function MyPlans() {
                   {(s.status === 'REJECTED' || s.status === 'CANCELLED') && s.statusReason && <div className="dim" style={{ fontSize: 13, marginTop: 10 }}>{x.reason(s.statusReason)}</div>}
                   {(s.status === 'ACTIVE' || s.status === 'COMPLETED') && (
                     <>
-                      <Progress percent={pct} showInfo={false} strokeColor={{ '0%': '#7c5cff', '100%': '#22d3ee' }} railColor="rgba(255,255,255,0.08)" style={{ margin: '12px 0 4px' }} />
+                      <Progress percent={pct} showInfo={false} strokeColor={{ '0%': 'var(--violet)', '100%': 'var(--cyan-2)' }} railColor="var(--line)" style={{ margin: '12px 0 4px' }} />
                       <div className="dim" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, flexWrap: 'wrap', gap: 8 }}>
                         <span>{x.paidSummary(s.summary.installmentsPaid, s.summary.installmentCount, formatMoney(s.summary.totalPaid), formatMoney(s.agreedTotalValue))}</span>
                         {s.summary.nextInstallment && (
-                          <span style={{ color: s.summary.overdueCount ? '#fb7185' : undefined }}>
+                          <span style={{ color: s.summary.overdueCount ? 'var(--c-red)' : undefined }}>
                             {x.next(formatMoney(s.summary.nextInstallment.amount), formatDate(s.summary.nextInstallment.dueDate))}
                           </span>
                         )}

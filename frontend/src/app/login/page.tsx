@@ -28,9 +28,9 @@ function Orbit() {
           key={size}
           animate={{ rotate: i % 2 ? -360 : 360 }}
           transition={{ repeat: Infinity, duration: 40 + i * 18, ease: 'linear' }}
-          style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', border: '1px solid var(--line)' }}
         >
-          <span style={{ position: 'absolute', top: -5, left: '50%', width: 10, height: 10, borderRadius: '50%', background: ['#a78bfa', '#22d3ee', '#f472b6'][i], boxShadow: `0 0 18px ${['#a78bfa', '#22d3ee', '#f472b6'][i]}` }} />
+          <span style={{ position: 'absolute', top: -5, left: '50%', width: 10, height: 10, borderRadius: '50%', background: ['var(--violet-2)', '#22d3ee', 'var(--pink-2)'][i], boxShadow: `0 0 18px ${['var(--violet-2)', '#22d3ee', 'var(--pink-2)'][i]}` }} />
         </motion.div>
       ))}
     </div>

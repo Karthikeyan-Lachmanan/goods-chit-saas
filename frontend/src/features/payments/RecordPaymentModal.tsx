@@ -10,6 +10,7 @@ import type { CollectableEmi, CollectableMember, PaymentMode } from '@/types/api
 import { formatDate, initials } from '@/utils/format';
 import { formatMoney } from '@/utils/money';
 import { useCollectable, useRecordPayment } from './payments-api';
+import { alpha } from '@/utils/color';
 
 const MODES: PaymentMode[] = ['CASH', 'UPI', 'BANK_TRANSFER', 'CHEQUE', 'CARD', 'OTHER'];
 /** Modes where a transaction / cheque number is how the business traces the money. */
@@ -28,7 +29,7 @@ function whenOf(dueDate: string, today: string): 'OVERDUE' | 'THIS' | 'ADVANCE' 
   if (dueDate < today) return 'OVERDUE';
   return dueDate.slice(0, 7) === today.slice(0, 7) ? 'THIS' : 'ADVANCE';
 }
-const WHEN_COLOR = { OVERDUE: '#f87171', THIS: '#a78bfa', ADVANCE: '#22d3ee' } as const;
+const WHEN_COLOR = { OVERDUE: '#f87171', THIS: 'var(--violet-2)', ADVANCE: '#22d3ee' } as const;
 
 /** The member being paid for, and the EMIs that can be settled now (pick how many, oldest first). */
 function EmiPicker({ m, today, count, onCount }: { m: CollectableMember; today: string; count: number; onCount: (n: number) => void }) {
@@ -48,15 +49,15 @@ function EmiPicker({ m, today, count, onCount }: { m: CollectableMember; today: 
         onClick={() => onCount(on && n === count - 1 ? Math.max(1, n) : n + 1)}
         style={{
           all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'grid', gridTemplateColumns: '26px 1fr auto', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12,
-          background: on ? 'rgba(124,92,255,0.16)' : 'rgba(255,255,255,0.035)', border: `1px solid ${on ? 'rgba(167,139,250,0.55)' : 'rgba(255,255,255,0.08)'}`, transition: 'all .15s',
+          background: on ? 'rgb(var(--violet-rgb) / 0.16)' : 'var(--surface-1)', border: `1px solid ${on ? 'rgb(var(--violet-2-rgb) / 0.55)' : 'var(--line)'}`, transition: 'all .15s',
         }}
       >
-        <span style={{ width: 22, height: 22, borderRadius: 7, display: 'grid', placeItems: 'center', background: on ? 'linear-gradient(135deg,#7c5cff,#22d3ee)' : 'transparent', border: on ? 'none' : '1.5px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 12 }}>
+        <span style={{ width: 22, height: 22, borderRadius: 7, display: 'grid', placeItems: 'center', background: on ? 'linear-gradient(135deg, var(--violet), var(--cyan-2))' : 'transparent', border: on ? 'none' : '1.5px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 12 }}>
           {on && <CheckOutlined />}
         </span>
         <span style={{ minWidth: 0 }}>
           <span style={{ fontWeight: 700 }}>{x.emiNumber(e.installmentNumber, m.installmentCount)}</span>{' '}
-          <span style={{ fontSize: 11.5, fontWeight: 600, padding: '1px 8px', borderRadius: 99, color: WHEN_COLOR[when], background: `${WHEN_COLOR[when]}1f`, marginLeft: 4 }}>{x.when[when]}</span>
+          <span style={{ fontSize: 11.5, fontWeight: 600, padding: '1px 8px', borderRadius: 99, color: WHEN_COLOR[when], background: `${alpha(WHEN_COLOR[when], 0.12)}`, marginLeft: 4 }}>{x.when[when]}</span>
           <span className="dim" style={{ display: 'block', fontSize: 12.5 }}><CalendarOutlined /> {x.due(formatDate(e.dueDate))}</span>
         </span>
         <span style={{ fontWeight: 800, fontSize: 16 }}>{formatMoney(e.amount)}</span>
@@ -64,9 +65,9 @@ function EmiPicker({ m, today, count, onCount }: { m: CollectableMember; today: 
     );
   };
   return (
-    <div style={{ padding: 16, borderRadius: 16, background: 'linear-gradient(135deg, rgba(124,92,255,0.14), rgba(34,211,238,0.06))', border: '1px solid rgba(124,92,255,0.3)', marginBottom: 18 }}>
+    <div style={{ padding: 16, borderRadius: 16, background: 'linear-gradient(135deg, rgb(var(--violet-rgb) / 0.14), rgba(34,211,238,0.06))', border: '1px solid rgb(var(--violet-rgb) / 0.3)', marginBottom: 18 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <Avatar style={{ background: 'linear-gradient(135deg,#4c1d95,#7c5cff)', fontWeight: 700 }}>{initials(m.customer.name)}</Avatar>
+        <Avatar style={{ background: 'linear-gradient(135deg, var(--violet-deep), var(--violet))', fontWeight: 700 }}>{initials(m.customer.name)}</Avatar>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 700 }}>{m.customer.name} <span className="dim mono" style={{ fontSize: 12 }}>{m.customer.customerNumber}</span></div>
           <div className="dim" style={{ fontSize: 12.5 }}><GiftOutlined /> {m.planName} · <span className="mono">{m.subscriptionNumber}</span> · {x.emisPaid(m.installmentsPaid, m.installmentCount)}</div>
@@ -86,10 +87,10 @@ function EmiPicker({ m, today, count, onCount }: { m: CollectableMember; today: 
       ) : m.upcoming ? (
         <div className="dim"><ClockCircleOutlined /> {x.notYet(m.upcoming.installmentNumber, formatDate(m.upcoming.dueDate))}</div>
       ) : (
-        <div style={{ color: '#34d399', fontWeight: 600 }}><CheckCircleFilled /> {x.allPaid}</div>
+        <div style={{ color: 'var(--c-green)', fontWeight: 600 }}><CheckCircleFilled /> {x.allPaid}</div>
       )}
       {m.pending.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 12.5, color: '#fbbf24' }}>
+        <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--c-amber)' }}>
           <ClockCircleOutlined /> {x.pending(m.pending.map((p) => `${p.paymentNumber} (EMI ${p.installmentNumber})`).join(', '))}
         </div>
       )}

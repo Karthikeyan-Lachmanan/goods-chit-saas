@@ -27,10 +27,10 @@ export function ScheduleList({ rows, maxHeight = 380, compact }: { rows: Row[]; 
           transition={{ delay: Math.min(i, 12) * 0.025 }}
           style={{
             display: 'grid', gridTemplateColumns: '34px 1fr auto', gap: 12, alignItems: 'center',
-            padding: compact ? '8px 12px' : '11px 14px', borderRadius: 12, background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.06)',
+            padding: compact ? '8px 12px' : '11px 14px', borderRadius: 12, background: 'var(--surface-1)', border: '1px solid var(--line)',
           }}
         >
-          <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12.5, background: 'rgba(124,92,255,0.16)', color: '#c4b5fd' }}>
+          <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12.5, background: 'rgb(var(--violet-rgb) / 0.16)', color: 'var(--c-violet-soft)' }}>
             {r.installmentNumber}
           </span>
           <span style={{ minWidth: 0 }}>
@@ -53,8 +53,8 @@ export function GoodsList({ items }: { items: PlanItemInput[] }) {
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       {items.map((it, i) => (
-        <div key={`${it.name}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.035)' }}>
-          <GiftOutlined style={{ color: '#fbbf24' }} />
+        <div key={`${it.name}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, background: 'var(--surface-1)' }}>
+          <GiftOutlined style={{ color: 'var(--c-amber)' }} />
           <span style={{ flex: 1, fontWeight: 600 }}>{it.name}</span>
           <span className="dim">{Number(it.quantity)} {it.unit}</span>
           {it.unitValue && <span className="dim" style={{ fontSize: 12.5 }}>{t.plan.each(formatMoney(it.unitValue))}</span>}
@@ -97,7 +97,7 @@ export function PlanTerms({ config, maturityDate, goodsValue, extra }: { config:
         ...(bonus
           ? [
               { key: 'bonus', label: x.bonus, children: <span>{bonus}{bonusAmount && <span className="dim"> · {formatMoney(bonusAmount)}</span>}</span> },
-              { key: 'final', label: x.chitValue, children: <strong style={{ fontSize: 15, color: '#34d399' }}>{formatMoney(goodsValue)}</strong> },
+              { key: 'final', label: x.chitValue, children: <strong style={{ fontSize: 15, color: 'var(--c-green)' }}>{formatMoney(goodsValue)}</strong> },
             ]
           : []),
         { key: 'inst', label: x.installments, children: `${c.installmentCount} × ${c.installmentFrequency === 'CUSTOM' ? x.customAmounts : formatMoney(c.defaultInstallmentAmount)} · ${frequencyLabel(c.installmentFrequency)}` },
@@ -141,7 +141,7 @@ export function IssuesList({ issues }: { issues: PlanIssue[] }) {
   const { t } = useI18n();
   if (!issues.length) {
     return (
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#34d399', fontWeight: 600 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'var(--c-green)', fontWeight: 600 }}>
         <CheckCircleFilled /> {t.plan.issues.ready}
       </div>
     );
@@ -150,7 +150,7 @@ export function IssuesList({ issues }: { issues: PlanIssue[] }) {
     <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }} aria-label={t.plan.issues.label}>
       {issues.map((i, idx) => (
         <li key={`${i.code}-${idx}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, padding: '8px 12px', borderRadius: 10, background: i.level === 'error' ? 'rgba(251,113,133,0.08)' : 'rgba(251,191,36,0.08)' }}>
-          {i.level === 'error' ? <WarningFilled style={{ color: '#fb7185', marginTop: 3 }} aria-label={t.plan.issues.error} /> : <InfoCircleFilled style={{ color: '#fbbf24', marginTop: 3 }} aria-label={t.plan.issues.warning} />}
+          {i.level === 'error' ? <WarningFilled style={{ color: 'var(--c-red)', marginTop: 3 }} aria-label={t.plan.issues.error} /> : <InfoCircleFilled style={{ color: 'var(--c-amber)', marginTop: 3 }} aria-label={t.plan.issues.warning} />}
           <span>{issueText(i, t)}</span>
         </li>
       ))}

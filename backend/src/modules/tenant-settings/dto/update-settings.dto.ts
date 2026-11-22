@@ -1,6 +1,8 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEmail,
   IsIn,
@@ -30,13 +32,32 @@ export class IsIanaTimezone implements ValidatorConstraintInterface {
   }
 }
 
+export class SupportPhoneDto {
+  /** Who or what the number is for, e.g. "Collections" or "Ravi". */
+  @ApiPropertyOptional({ example: 'Collections' }) @IsOptional() @IsString() @MaxLength(40) label?: string;
+  @ApiProperty({ example: '+91 98765 43210' }) @Matches(/^\+?[0-9][0-9 ()-]{4,18}[0-9]$/, { message: 'number must be a valid phone number' }) number!: string;
+}
+
 export class BrandingDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) displayName?: string;
   @ApiPropertyOptional({ example: '#1d4ed8' }) @IsOptional() @Matches(/^#[0-9a-fA-F]{6}$/) primaryColor?: string;
   @ApiPropertyOptional() @IsOptional() @IsEmail() @MaxLength(320) supportEmail?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(32) supportPhone?: string;
+  /** Replaces the whole list. Shown on the customer sign-up and "my chit" pages. */
+  @ApiPropertyOptional({ type: [SupportPhoneDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5)
+  @ValidateNested({ each: true })
+  @Type(() => SupportPhoneDto)
+  supportPhones?: SupportPhoneDto[];
   /** Language customers see first on public pages (they can switch). */
   @ApiPropertyOptional({ enum: ['en', 'ta'] }) @IsOptional() @IsIn(['en', 'ta']) defaultLocale?: 'en' | 'ta';
+}
+
+export class UploadLogoDto {
+  /** Base64 image bytes (a data: URL prefix is accepted). PNG, JPEG or WebP, at most 64 KB decoded. */
+  @ApiProperty() @IsString() @MaxLength(90_000) data!: string;
 }
 
 export class UpdateTenantSettingsDto {

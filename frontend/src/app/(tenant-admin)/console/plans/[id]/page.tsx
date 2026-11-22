@@ -102,9 +102,9 @@ export default function PlanDetailPage() {
       </GlassCard>
 
       {p.draft && p.published && (
-        <GlassCard initial="hidden" animate="show" padding={18} style={{ marginBottom: 18, borderColor: 'rgba(167,139,250,0.4)' }}>
+        <GlassCard initial="hidden" animate="show" padding={18} style={{ marginBottom: 18, borderColor: 'rgb(var(--violet-2-rgb) / 0.4)' }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-            <EditOutlined style={{ color: '#a78bfa', fontSize: 18 }} />
+            <EditOutlined style={{ color: 'var(--c-violet)', fontSize: 18 }} />
             <div style={{ flex: 1, minWidth: 220 }}>
               <strong>{x.draftInProgress(p.draft.versionNumber)}</strong>{' '}
               <span className="dim">{p.draft.evaluation.valid ? x.draftReady : x.draftIssues(p.draft.evaluation.issues.filter((i) => i.level === 'error').length)}</span>

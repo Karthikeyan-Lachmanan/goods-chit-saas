@@ -14,7 +14,7 @@ import { useAuth } from '@/services/auth/AuthProvider';
 import type { StaffMember } from '@/types/api';
 import { formatDate, initials } from '@/utils/format';
 
-const AVATAR_GRADIENTS = ['#7c5cff,#22d3ee', '#db2777,#f472b6', '#059669,#34d399', '#d97706,#fbbf24', '#2563eb,#60a5fa'];
+const AVATAR_GRADIENTS = ['var(--violet),var(--cyan-2)', 'var(--pink),var(--pink-2)', 'var(--plan-3a),var(--plan-3b)', '#d97706,#fbbf24', 'var(--plan-4a),var(--plan-4b)'];
 const gradientFor = (id: string) => `linear-gradient(135deg, ${AVATAR_GRADIENTS[parseInt(id.slice(0, 2), 16) % AVATAR_GRADIENTS.length]})`;
 
 export default function StaffPage() {

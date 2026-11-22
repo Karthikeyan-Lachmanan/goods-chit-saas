@@ -9,7 +9,135 @@
   --brand-3: #f472b6;
   --grad: linear-gradient(135deg, var(--brand) 0%, #5b8cff 45%, var(--brand-2) 100%);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Surface / text tokens used by inline styles, so screens follow the active theme. */
+  --text: rgba(255, 255, 255, 0.92);
+  --text-strong: #fff;
+  --surface-1: rgba(255, 255, 255, 0.03);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --c-green: #34d399;
+  --c-amber: #fbbf24;
+  --c-red: #fb7185;
+  --c-violet: #a78bfa;
+  --c-violet-soft: #c4b5fd;
+  --c-cyan: #67e8f9;
+  /* Status colours are mixed towards this ink (0% on dark = unchanged). */
+  --ink-mix: #000;
+  --ink-amount: 0%;
+  --nav-active-bg: linear-gradient(120deg, rgba(124, 92, 255, 0.28), rgba(34, 211, 238, 0.12));
+  --nav-active-border: rgba(167, 139, 250, 0.35);
+  --nav-active-shadow: 0 10px 30px -12px rgba(124, 92, 255, 0.7);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03)), rgba(10, 11, 24, 0.35);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+  --text-gradient: linear-gradient(120deg, #fff 0%, #c9bcff 35%, #7dd3fc 70%, #fff 100%);
+  --mask: rgba(3, 4, 12, 0.72);
+  --scroll-thumb: rgba(255, 255, 255, 0.1);
+  /* Accent palette used by components (violet/pink on dark, orange on the festive theme). */
+  --violet: #7c5cff;
+  --violet-2: #a78bfa;
+  --violet-deep: #4c1d95;
+  --violet-rgb: 124 92 255;
+  --violet-2-rgb: 167 139 250;
+  --pink: #db2777;
+  --pink-2: #f472b6;
+  --cyan: #0891b2;
+  --cyan-2: #22d3ee;
+  --plan-3a: #059669;
+  --plan-3b: #22d3ee;
+  --plan-4a: #2563eb;
+  --plan-4b: #a78bfa;
   color-scheme: dark;
+}
+
+/*
+ * Festive theme for business and customer pages: a bright orange palette
+ * (saffron, marigold, amber) on a warm cream canvas. Still static
+ * gradients only: no blur filters or looping background animation.
+ */
+:root[data-theme='festive'] {
+  --bg: #fff8ee;
+  --glass-border: rgba(214, 92, 24, 0.16);
+  --text-dim: rgba(84, 48, 22, 0.68);
+  --brand: #ea580c;
+  --brand-2: #f59e0b;
+  --brand-3: #c2410c;
+  --grad: linear-gradient(135deg, #f59e0b 0%, #f97316 45%, #ea580c 100%);
+  --text: #2b1607;
+  --text-strong: #1f0f04;
+  --surface-1: rgba(234, 88, 12, 0.045);
+  --surface-2: rgba(234, 88, 12, 0.07);
+  --line: rgba(180, 83, 9, 0.14);
+  --line-strong: rgba(180, 83, 9, 0.26);
+  --c-green: #059669;
+  --c-amber: #c2410c;
+  --c-red: #dc2626;
+  --c-violet: #ea580c;
+  --c-violet-soft: #c2410c;
+  --c-cyan: #c2410c;
+  --ink-amount: 38%;
+  --nav-active-bg: linear-gradient(120deg, #f59e0b, #f97316 55%, #ea580c);
+  --nav-active-border: rgba(255, 255, 255, 0.6);
+  --nav-active-shadow: 0 12px 28px -12px rgba(234, 88, 12, 0.75);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 250, 242, 0.86));
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -26px rgba(194, 65, 12, 0.45);
+  --text-gradient: linear-gradient(120deg, #c2410c 0%, #ea580c 35%, #f59e0b 65%, #c2410c 100%);
+  --mask: rgba(60, 22, 4, 0.42);
+  --scroll-thumb: rgba(180, 83, 9, 0.22);
+  --violet: #ea580c;
+  --violet-2: #fb923c;
+  --violet-deep: #9a3412;
+  --violet-rgb: 234 88 12;
+  --violet-2-rgb: 251 146 60;
+  --pink: #d97706;
+  --pink-2: #fbbf24;
+  --cyan: #c2410c;
+  --cyan-2: #f59e0b;
+  --plan-3a: #c2410c;
+  --plan-3b: #f97316;
+  --plan-4a: #b45309;
+  --plan-4b: #fbbf24;
+  color-scheme: light;
+}
+:root[data-theme='festive'] ::selection { background: rgba(251, 146, 60, 0.4); }
+:root[data-theme='festive'] .aurora {
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgba(255, 153, 0, 0.30), transparent 62%),
+    radial-gradient(800px 480px at 105% 4%, rgba(249, 115, 22, 0.20), transparent 60%),
+    radial-gradient(900px 600px at 95% 105%, rgba(251, 146, 60, 0.22), transparent 60%),
+    radial-gradient(700px 500px at -5% 100%, rgba(250, 204, 21, 0.26), transparent 62%),
+    var(--bg);
+}
+:root[data-theme='festive'] .aurora__blob,
+:root[data-theme='festive'] .aurora__noise { display: none; }
+/* Scattered sparkles (static dots in three orange/amber shades) instead of the grid. */
+:root[data-theme='festive'] .aurora__grid {
+  background-image:
+    radial-gradient(circle, rgba(234, 88, 12, 0.35) 1.4px, transparent 1.8px),
+    radial-gradient(circle, rgba(249, 115, 22, 0.3) 1.2px, transparent 1.6px),
+    radial-gradient(circle, rgba(202, 138, 4, 0.4) 1px, transparent 1.4px);
+  background-size: 90px 90px, 130px 130px, 70px 70px;
+  background-position: 0 0, 40px 60px, 25px 15px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 20%, #000 20%, transparent 80%);
+}
+:root[data-theme='festive'] .eyebrow { color: #c2410c; background: rgba(251, 146, 60, 0.14); border-color: rgba(234, 88, 12, 0.3); }
+:root[data-theme='festive'] .glass--interactive::before {
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 60%, #f59e0b, #ea580c, transparent 90%);
+}
+:root[data-theme='festive'] .glass--interactive:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 26px 50px -26px rgba(234, 88, 12, 0.45); }
+/* A thin orange ribbon on top of every card. */
+:root[data-theme='festive'] .glass::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: -1px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #fbbf24, #f97316, #ea580c, #f97316, #fbbf24);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +146,7 @@ html, body {
   margin: 0;
   min-height: 100%;
   background: var(--bg);
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -80,10 +208,10 @@ body { overflow-x: hidden; }
  */
 .glass {
   position: relative;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03)), rgba(10, 11, 24, 0.35);
+  background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: 20px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Animated gradient hairline border on hover. */
@@ -122,12 +250,12 @@ body { overflow-x: hidden; }
 .ant-notification-notice {
   border: 1px solid var(--glass-border);
 }
-.ant-modal-mask, .ant-drawer-mask { background: rgba(3, 4, 12, 0.72) !important; }
+.ant-modal-mask, .ant-drawer-mask { background: var(--mask) !important; }
 
 /* ---------------------------------------------------------------- typography helpers */
 
 .text-gradient {
-  background: linear-gradient(120deg, #fff 0%, #c9bcff 35%, #7dd3fc 70%, #fff 100%);
+  background: var(--text-gradient);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -203,7 +331,7 @@ body { overflow-x: hidden; }
 .mono { font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.18); }
 ::-webkit-scrollbar-track { background: transparent; }
 

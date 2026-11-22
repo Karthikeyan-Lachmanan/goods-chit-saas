@@ -1,5 +1,6 @@
 'use client';
 
+import { ink } from '@/components/common/StatusPill';
 import {
   CalendarOutlined, CheckOutlined, CloudUploadOutlined, DownOutlined, EditOutlined, FileProtectOutlined, GiftOutlined, RocketOutlined, SaveOutlined,
   SettingOutlined, ThunderboltOutlined, TrophyOutlined, WalletOutlined,
@@ -23,6 +24,7 @@ import { TermsCard } from './TermsCard';
 import { termLines as lines, TermsLines } from './TermsLines';
 import { useCreatePlan, useMasterTerms, usePreviewSchedule, useSaveDraft, useSaveMasterTerms, useUpdatePlanBasics } from './plans-api';
 import { useAuth } from '@/services/auth/AuthProvider';
+import { alpha } from '@/utils/color';
 
 export interface PlanBasics {
   planName: string;
@@ -214,7 +216,7 @@ function SectionTitle({ icon, children, hint }: { icon?: React.ReactNode; childr
   return (
     <div style={{ margin: '4px 0 14px' }}>
       <div style={{ fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>
-        {icon && <span style={{ color: '#a78bfa' }}>{icon}</span>}
+        {icon && <span style={{ color: 'var(--c-violet)' }}>{icon}</span>}
         {children}
       </div>
       {hint && <div className="dim" style={{ fontSize: 13, marginTop: 2 }}>{hint}</div>}
@@ -228,9 +230,9 @@ const inr = (paise: number) => formatMoney(fromPaise(paise));
 function ValueEquation({ emi, months, bonusLabel, totals }: { emi: string; months: number; bonusLabel: string; totals: ReturnType<typeof chitTotals> }) {
   const { t } = useI18n();
   const chip = (label: React.ReactNode, value: React.ReactNode, accent?: string) => (
-    <div style={{ padding: '10px 14px', borderRadius: 14, background: accent ? `${accent}14` : 'rgba(255,255,255,0.04)', border: `1px solid ${accent ? `${accent}40` : 'rgba(255,255,255,0.07)'}`, minWidth: 0 }}>
+    <div style={{ padding: '10px 14px', borderRadius: 14, background: accent ? `${alpha(accent, 0.08)}` : 'var(--surface-2)', border: `1px solid ${accent ? `${alpha(accent, 0.25)}` : 'var(--line)'}`, minWidth: 0 }}>
       <div className="dim" style={{ fontSize: 11.5 }}>{label}</div>
-      <div style={{ fontWeight: 800, fontSize: 17, color: accent }}>{value}</div>
+      <div style={{ fontWeight: 800, fontSize: 17, color: accent ? ink(accent) : undefined }}>{value}</div>
     </div>
   );
   const op = (s: string) => <span className="dim" style={{ fontSize: 18, fontWeight: 700, alignSelf: 'center' }}>{s}</span>;
@@ -311,7 +313,7 @@ function PreviewPanel({ evaluation, totals, months, loading, shapeError, terms }
     <div style={{ position: 'sticky', top: 100, display: 'grid', gap: 16 }}>
       <GlassCard
         padding={22}
-        title={<span>{b.livePreview} {loading && <span className="pulse-dot" style={{ color: '#a78bfa', marginLeft: 8 }} />}</span>}
+        title={<span>{b.livePreview} {loading && <span className="pulse-dot" style={{ color: 'var(--c-violet)', marginLeft: 8 }} />}</span>}
         extra={evaluation && (errors ? <Tag color="red">{b.toFix(errors)}</Tag> : <Tag color="green" icon={<CheckOutlined />}>{b.ready}</Tag>)}
       >
         <div style={{ padding: 16, borderRadius: 16, background: 'linear-gradient(135deg, rgba(52,211,153,0.14), rgba(34,211,238,0.06))', border: '1px solid rgba(52,211,153,0.28)' }}>
@@ -324,11 +326,11 @@ function PreviewPanel({ evaluation, totals, months, loading, shapeError, terms }
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, margin: '14px 0 16px' }}>
-          <div style={{ padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+          <div style={{ padding: 12, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
             <div className="dim" style={{ fontSize: 12 }}>{b.firstEmi}</div>
             <div style={{ fontWeight: 800, fontSize: 16 }}>{evaluation?.firstDueDate ? dayjs(evaluation.firstDueDate).format('DD MMM YYYY') : '—'}</div>
           </div>
-          <div style={{ padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+          <div style={{ padding: 12, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
             <div className="dim" style={{ fontSize: 12 }}>{b.lastEmi}</div>
             <div style={{ fontWeight: 800, fontSize: 16 }}>{evaluation?.lastDueDate ? dayjs(evaluation.lastDueDate).format('DD MMM YYYY') : '—'}</div>
           </div>
@@ -659,7 +661,7 @@ export function PlanBuilder({
                 items={[{ key: 'more', label: <span style={{ fontWeight: 600 }}><SettingOutlined /> {b.more} <span className="dim" style={{ fontWeight: 400 }}>· {b.moreHint}</span></span>, children: <MoreOptions />, forceRender: true }]}
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 24px 22px', borderTop: '1px solid rgba(255,255,255,0.06)', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 24px 22px', borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
               <Button icon={<SaveOutlined />} loading={busy && !publishing} onClick={onSave}>{b.saveDraft}</Button>
               <Button type="primary" icon={<RocketOutlined />} loading={busy} onClick={onPublish}>{b.publish}</Button>
             </div>

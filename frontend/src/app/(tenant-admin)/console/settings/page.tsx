@@ -1,10 +1,11 @@
 'use client';
 
-import { BgColorsOutlined, GlobalOutlined, LockOutlined, MailOutlined, SafetyCertificateOutlined, SaveOutlined, ThunderboltOutlined, UserAddOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, DeleteOutlined, GlobalOutlined, LockOutlined, MailOutlined, PhoneOutlined, PlusOutlined, SafetyCertificateOutlined, SaveOutlined, ThunderboltOutlined, UserAddOutlined } from '@ant-design/icons';
 import { Alert, App, Button, Col, ColorPicker, Form, Input, Row, Select, Skeleton, Switch } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BrandMark } from '@/components/common/BrandMark';
+import { LogoUploader } from '@/features/console/LogoUploader';
 import { GlassCard, Stagger } from '@/components/common/Glass';
 import { PageHeader } from '@/components/common/PageHeader';
 import { useSettings, useUpdateSettings, type SettingsPatch } from '@/features/console/console-api';
@@ -12,6 +13,8 @@ import { errorMessage } from '@/services/api/client';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/services/auth/AuthProvider';
 import { formatDateTime } from '@/utils/format';
+import { FESTIVE_PRIMARY } from '@/theme/theme';
+import { alpha } from '@/utils/color';
 
 interface Values {
   requireEmailVerification: boolean;
@@ -24,17 +27,20 @@ interface Values {
   displayName?: string;
   primaryColor?: string;
   supportEmail?: string;
-  supportPhone?: string;
+  supportPhones?: { label?: string | null; number?: string }[];
   defaultLocale: 'en' | 'ta';
 }
 
+const PHONE = /^\+?[0-9][0-9 ()-]{4,18}[0-9]$/;
+const MAX_PHONES = 5;
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'LKR', 'NPR', 'BDT', 'MYR'];
-const COLOR_PRESETS = ['#7c5cff', '#2563eb', '#0891b2', '#059669', '#d97706', '#db2777', '#dc2626', '#9333ea'];
+/** Orange-family suggestions to match the festive theme (any colour can still be picked). */
+const COLOR_PRESETS = ['#ea580c', '#f97316', '#c2410c', '#d97706', '#f59e0b', '#b45309', '#dc2626', '#9a3412'];
 
 function ToggleRow({ name, icon, title, description, disabled }: { name: keyof Values; icon: ReactNode; title: string; description: ReactNode; disabled: boolean }) {
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '16px 0', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-      <span className="icon-orb" style={{ width: 38, height: 38, fontSize: 16, borderRadius: 12, background: 'rgba(124,92,255,0.16)', color: '#c4b5fd', boxShadow: 'none', flexShrink: 0 }}>{icon}</span>
+    <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '16px 0', borderTop: '1px solid var(--line)' }}>
+      <span className="icon-orb" style={{ width: 38, height: 38, fontSize: 16, borderRadius: 12, background: 'rgb(var(--violet-rgb) / 0.16)', color: 'var(--c-violet-soft)', boxShadow: 'none', flexShrink: 0 }}>{icon}</span>
       <div style={{ flex: 1 }}>
         <div style={{ fontWeight: 700 }}>{title}</div>
         <div className="dim" style={{ fontSize: 13.5, marginTop: 4, lineHeight: 1.55 }}>{description}</div>
@@ -80,7 +86,9 @@ export default function SettingsPage() {
         displayName: data.branding.displayName ?? undefined,
         primaryColor: data.branding.primaryColor ?? undefined,
         supportEmail: data.branding.supportEmail ?? undefined,
-        supportPhone: data.branding.supportPhone ?? undefined,
+        supportPhones: data.branding.supportPhones?.length
+          ? data.branding.supportPhones.map((p) => ({ label: p.label ?? undefined, number: p.number }))
+          : data.branding.supportPhone ? [{ number: data.branding.supportPhone }] : [],
         defaultLocale: data.branding.defaultLocale === 'ta' ? 'ta' : 'en',
       }
         : null,
@@ -110,7 +118,9 @@ export default function SettingsPage() {
         displayName: v.displayName?.trim() || null,
         primaryColor: v.primaryColor || null,
         supportEmail: v.supportEmail?.trim() || null,
-        supportPhone: v.supportPhone?.trim() || null,
+        supportPhones: (v.supportPhones ?? [])
+          .filter((p) => p?.number?.trim())
+          .map((p) => ({ label: p.label?.trim() || null, number: p.number!.trim() })),
         defaultLocale: v.defaultLocale,
       },
     };
@@ -123,7 +133,7 @@ export default function SettingsPage() {
     }
   };
 
-  const accent = preview?.primaryColor || '#7c5cff';
+  const accent = preview?.primaryColor || FESTIVE_PRIMARY;
 
   return (
     <>
@@ -162,6 +172,7 @@ export default function SettingsPage() {
 
             <Col xs={24} xl={14}>
               <GlassCard title={<span><BgColorsOutlined /> {x.branding}</span>}>
+                <LogoUploader logoUrl={data!.logoUrl ?? null} disabled={!canEdit} />
                 <Row gutter={14}>
                   <Col xs={24} md={12}>
                     <Form.Item name="displayName" label={x.displayName} rules={[{ max: 200 }]} extra={x.displayNameHint}>
@@ -182,8 +193,35 @@ export default function SettingsPage() {
                   <Col xs={24} md={12}>
                     <Form.Item name="supportEmail" label={x.supportEmail} rules={[{ type: 'email' }]}><Input placeholder="help@yourbusiness.com" /></Form.Item>
                   </Col>
-                  <Col xs={24} md={12}>
-                    <Form.Item name="supportPhone" label={x.supportPhone} rules={[{ max: 32 }]}><Input placeholder="+91 98765 43210" /></Form.Item>
+                  <Col xs={24}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}><PhoneOutlined /> {x.supportPhones}</div>
+                    <div className="dim" style={{ fontSize: 12.5, marginBottom: 12 }}>{x.supportPhonesHint}</div>
+                    <Form.List name="supportPhones">
+                      {(fields, { add, remove }) => (
+                        <div style={{ display: 'grid', gap: 10 }}>
+                          {fields.map(({ key, name }) => (
+                            <div key={key} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                              <Form.Item name={[name, 'label']} rules={[{ max: 40 }]} style={{ marginBottom: 0, flex: '1 1 160px' }}>
+                                <Input placeholder={x.phoneLabelPlaceholder} aria-label={x.phoneLabel} />
+                              </Form.Item>
+                              <Form.Item
+                                name={[name, 'number']}
+                                rules={[{ required: true, whitespace: true, message: x.phoneInvalid }, { pattern: PHONE, message: x.phoneInvalid }]}
+                                style={{ marginBottom: 0, flex: '1 1 190px' }}
+                              >
+                                <Input prefix={<PhoneOutlined className="dim" />} inputMode="tel" placeholder="+91 98765 43210" aria-label={x.phoneNumber} />
+                              </Form.Item>
+                              <Button type="text" danger icon={<DeleteOutlined />} aria-label={x.removePhone} onClick={() => { remove(name); setDirty(true); }} />
+                            </div>
+                          ))}
+                          {fields.length < MAX_PHONES && (
+                            <Button type="dashed" icon={<PlusOutlined />} onClick={() => { add({ label: '', number: '' }); setDirty(true); }} style={{ justifySelf: 'start' }}>
+                              {x.addPhone}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </Form.List>
                   </Col>
                 </Row>
               </GlassCard>
@@ -192,18 +230,18 @@ export default function SettingsPage() {
               <GlassCard title={x.preview} style={{ height: '100%' }}>
                 <motion.div
                   animate={{ boxShadow: `0 30px 60px -30px ${accent}` }}
-                  style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}
+                  style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid var(--line)' }}
                 >
-                  <motion.div animate={{ background: `linear-gradient(135deg, ${accent}, ${accent}55)` }} style={{ padding: '22px 20px' }}>
-                    <BrandMark size={30} label={preview?.displayName || x.businessName} />
+                  <motion.div animate={{ background: `linear-gradient(135deg, ${accent}, ${alpha(accent, 0.33)})` }} style={{ padding: '22px 20px' }}>
+                    <BrandMark size={30} label={preview?.displayName || x.businessName} logoUrl={data!.logoUrl} />
                   </motion.div>
-                  <div style={{ padding: 20, background: 'rgba(0,0,0,0.25)' }}>
+                  <div style={{ padding: 20, background: 'var(--surface-2)' }}>
                     <div style={{ fontWeight: 700, marginBottom: 6 }}>{x.previewTitle}</div>
                     <div className="dim" style={{ fontSize: 13 }}>{x.previewCode}</div>
                     <div className="mono" style={{ fontSize: 26, letterSpacing: '0.3em', fontWeight: 700, margin: '8px 0 14px', color: accent }}>482 913</div>
                     <motion.div animate={{ background: accent }} style={{ display: 'inline-block', padding: '8px 16px', borderRadius: 10, fontWeight: 700, fontSize: 13 }}>{x.previewOpen}</motion.div>
-                    {(preview?.supportEmail || preview?.supportPhone) && (
-                      <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>{x.previewHelp} {[preview.supportEmail, preview.supportPhone].filter(Boolean).join(' · ')}</div>
+                    {(preview?.supportEmail || preview?.supportPhones?.[0]?.number) && (
+                      <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>{x.previewHelp} {[preview.supportEmail, preview.supportPhones?.[0]?.number].filter(Boolean).join(' · ')}</div>
                     )}
                   </div>
                 </motion.div>

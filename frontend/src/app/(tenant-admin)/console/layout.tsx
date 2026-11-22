@@ -40,7 +40,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const nav = useNav();
   return (
-    <AppShell nav={nav} workspaceLabel={me?.tenant?.tenantName ?? t.shell.workspace} workspaceSub={t.shell.businessWorkspace}>
+    <AppShell nav={nav} workspaceLabel={me?.tenant?.tenantName ?? t.shell.workspace} workspaceSub={t.shell.businessWorkspace} logoUrl={me?.tenant?.logoUrl}>
       <BrandingSync />
       {children}
     </AppShell>

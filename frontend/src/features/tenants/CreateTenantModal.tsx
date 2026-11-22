@@ -116,7 +116,7 @@ export function CreateTenantModal({ open, onClose, onCreated }: { open: boolean;
                   <Form.Item
                     name="tenantSlug"
                     label={x.workspaceId}
-                    extra={<span>{x.portalAddress}<span className="mono" style={{ color: '#c4b5fd' }}>{slug || x.yourId}.{ROOT_DOMAIN}</span></span>}
+                    extra={<span>{x.portalAddress}<span className="mono" style={{ color: 'var(--c-violet-soft)' }}>{slug || x.yourId}.{ROOT_DOMAIN}</span></span>}
                     rules={[{ required: true }, { pattern: SLUG_RE, message: x.slugRule }]}
                   >
                     <Input placeholder="business-a" onChange={() => setSlugTouched(true)} />

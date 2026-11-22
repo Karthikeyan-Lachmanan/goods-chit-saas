@@ -8,7 +8,7 @@ export type AuthScope = 'tenant' | 'platform' | 'customer';
 export interface Me {
   user: { id: string; name: string; email: string; platformRole: 'NONE' | 'SUPER_ADMIN' };
   scope: AuthScope;
-  tenant: { id: string; tenantName: string; tenantSlug: string } | null;
+  tenant: { id: string; tenantName: string; tenantSlug: string; logoUrl?: string | null } | null;
   role: { id: string; roleName: string } | null;
   permissions: string[];
   /** Present for scope = customer. */
@@ -58,12 +58,19 @@ export interface PlatformDashboard {
   superAdmins: number;
 }
 
+export interface SupportPhone {
+  label: string | null;
+  number: string;
+}
+
 /** `null` clears a field (the backend merges branding updates). */
 export interface Branding {
   displayName?: string | null;
   primaryColor?: string | null;
   supportEmail?: string | null;
   supportPhone?: string | null;
+  /** Replaces the whole list on save; the first number also becomes `supportPhone`. */
+  supportPhones?: { label?: string | null; number: string }[];
   /** Language customers see first on public pages. */
   defaultLocale?: 'en' | 'ta' | null;
 }
@@ -78,6 +85,8 @@ export interface TenantSettings {
   currency: string;
   updatedAt: string;
   branding: Branding;
+  /** Read-only here: changed through the logo upload endpoint. */
+  logoUrl?: string | null;
 }
 
 export interface Permission {
@@ -120,6 +129,9 @@ export interface PublicBranding {
   primaryColor: string | null;
   supportEmail: string | null;
   supportPhone: string | null;
+  /** Older backends omit it; fall back to `supportPhone`. */
+  supportPhones?: SupportPhone[];
+  logoUrl?: string | null;
   registration: { open: boolean; requiresEmailVerification: boolean; requiresApproval: boolean; instantEnrollment?: boolean };
   /** Language customers see first (unless they picked one). */
   defaultLocale?: 'en' | 'ta';

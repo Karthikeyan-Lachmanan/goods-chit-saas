@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n';
 import { errorMessage } from '@/services/api/client';
 import { useAuth } from '@/services/auth/AuthProvider';
 import type { Permission, Role } from '@/types/api';
+import { alpha } from '@/utils/color';
 
 const ADMIN_ROLE = 'Tenant Admin';
 
@@ -31,8 +32,8 @@ function PermissionMatrix({ all, value, onChange, held, readOnly }: { all: Permi
         const editable = g.items.filter((p) => held.has(p.key)).map((p) => p.key);
         const checked = g.items.filter((p) => set.has(p.key)).length;
         return (
-          <div key={g.key} style={{ borderRadius: 16, border: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.025)', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'rgba(255,255,255,0.03)' }}>
+          <div key={g.key} style={{ borderRadius: 16, border: '1px solid var(--line)', background: 'var(--surface-1)', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--surface-1)' }}>
               <span style={{ color: g.meta.tone, fontSize: 16, display: 'inline-flex' }}>{g.meta.icon}</span>
               <span style={{ fontWeight: 700, flex: 1 }}>{groupLabel(g.key, g.meta.label, t)}</span>
               <span className="dim" style={{ fontSize: 12 }}>{checked}/{g.items.length}</span>
@@ -72,7 +73,7 @@ function RoleCard({ role, onOpen }: { role: Role; onOpen: () => void }) {
   return (
     <GlassCard interactive padding={22} onClick={onOpen} style={{ cursor: 'pointer', height: '100%' }} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen()}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <span className="icon-orb" style={{ width: 40, height: 40, fontSize: 17, background: isAdmin ? 'linear-gradient(135deg,#d97706,#fbbf24)' : 'linear-gradient(135deg,#4c1d95,#7c5cff)', color: isAdmin ? '#fbbf24' : '#7c5cff' }}>
+        <span className="icon-orb" style={{ width: 40, height: 40, fontSize: 17, background: isAdmin ? 'linear-gradient(135deg,#d97706,#fbbf24)' : 'linear-gradient(135deg, var(--violet-deep), var(--violet))', color: isAdmin ? 'var(--c-amber)' : 'var(--violet)' }}>
           <span style={{ color: '#fff', display: 'inline-flex' }}>{isAdmin ? <CrownFilled /> : <SafetyOutlined />}</span>
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -83,7 +84,7 @@ function RoleCard({ role, onOpen }: { role: Role; onOpen: () => void }) {
       <div className="dim" style={{ fontSize: 13.5, minHeight: 40, lineHeight: 1.5 }}>{roleDescription(role.roleName, role.description, t) ?? r.noDescription}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
         {groups.slice(0, 5).map((g) => (
-          <Tag key={g} style={{ borderColor: `${PERMISSION_GROUPS[g]?.tone ?? '#94a3b8'}55`, color: PERMISSION_GROUPS[g]?.tone }}>{groupLabel(g, PERMISSION_GROUPS[g]?.label ?? g, t)}</Tag>
+          <Tag key={g} style={{ borderColor: `${alpha(PERMISSION_GROUPS[g]?.tone ?? '#94a3b8', 0.33)}`, color: PERMISSION_GROUPS[g]?.tone }}>{groupLabel(g, PERMISSION_GROUPS[g]?.label ?? g, t)}</Tag>
         ))}
         {groups.length > 5 && <Tag>+{groups.length - 5}</Tag>}
       </div>

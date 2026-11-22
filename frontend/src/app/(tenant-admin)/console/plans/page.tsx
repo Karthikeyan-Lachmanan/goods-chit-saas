@@ -130,7 +130,7 @@ export default function PlansPage() {
       ) : !rows.length ? (
         <GlassCard initial="hidden" animate="show" padding={48}>
           <Empty
-            image={<GiftOutlined style={{ fontSize: 54, color: '#a78bfa' }} />}
+            image={<GiftOutlined style={{ fontSize: 54, color: 'var(--c-violet)' }} />}
             description={search || status !== 'ALL' ? x.noMatch : x.empty}
           >
             {can('plan.create') && !search && status === 'ALL' && <Link href="/console/plans/new"><Button type="primary" icon={<PlusOutlined />}>{x.create}</Button></Link>}
@@ -169,7 +169,7 @@ export default function PlansPage() {
                 sorter: (a, b) => Number(finalValue(a) ?? 0) - Number(finalValue(b) ?? 0),
                 render: (_, p) => finalValue(p) ? (
                   <span>
-                    <strong style={{ color: p.published?.maturityValue ? '#34d399' : undefined }}>{formatMoney(finalValue(p))}</strong>
+                    <strong style={{ color: p.published?.maturityValue ? 'var(--c-green)' : undefined }}>{formatMoney(finalValue(p))}</strong>
                     {p.published?.bonusAmount && Number(p.published.bonusAmount) > 0 && <div className="dim" style={{ fontSize: 11.5 }}>{x.inclBonus(formatMoney(p.published.bonusAmount))}</div>}
                   </span>
                 ) : '—',
@@ -210,7 +210,7 @@ export default function PlansPage() {
                     />
                     {p.published.maturityValue && (
                       <div style={{ fontSize: 13, marginTop: 6 }}>
-                        {x.chitValue} <strong style={{ color: '#34d399' }}>{formatMoney(p.published.maturityValue)}</strong>
+                        {x.chitValue} <strong style={{ color: 'var(--c-green)' }}>{formatMoney(p.published.maturityValue)}</strong>
                         {p.published.bonusAmount && <span className="dim">{x.bonusSuffix(formatMoney(p.published.bonusAmount))}</span>}
                       </div>
                     )}

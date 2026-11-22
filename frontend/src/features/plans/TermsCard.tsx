@@ -47,7 +47,7 @@ export function TermsToggle({ terms, shared }: { terms: PlanTermsText | null | u
         style={{
           width: '100%', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', font: 'inherit', color: 'inherit', textAlign: 'left',
           padding: shared ? '14px 16px' : '10px 14px', borderRadius: 14,
-          background: 'linear-gradient(160deg, rgba(251,191,36,0.14), rgba(124,92,255,0.08))', border: '1px solid rgba(251,191,36,0.4)',
+          background: 'linear-gradient(160deg, rgba(251,191,36,0.14), rgb(var(--violet-rgb) / 0.08))', border: '1px solid rgba(251,191,36,0.4)',
         }}
       >
         <FileProtectOutlined style={{ color: GOLD, fontSize: shared ? 20 : 16 }} />
@@ -84,7 +84,7 @@ export function TermsCard({ terms, footer, compact }: { terms: PlanTermsText | n
       aria-labelledby="plan-terms-title"
       style={{
         position: 'relative', overflow: 'hidden', borderRadius: 22,
-        background: 'linear-gradient(160deg, rgba(251,191,36,0.16), rgba(244,114,182,0.08) 45%, rgba(124,92,255,0.10))',
+        background: 'linear-gradient(160deg, rgba(251,191,36,0.16), rgba(244,114,182,0.08) 45%, rgb(var(--violet-rgb) / 0.10))',
         border: '1px solid rgba(251,191,36,0.45)', boxShadow: '0 20px 60px -30px rgba(251,191,36,0.55)',
       }}
     >

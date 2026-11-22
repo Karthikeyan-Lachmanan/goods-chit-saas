@@ -43,15 +43,15 @@ function DomainRow({ tenantId, d, index }: { tenantId: string; d: Domain; index:
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      style={{ padding: 18, borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+      style={{ padding: 18, borderRadius: 16, background: 'var(--surface-1)', border: '1px solid var(--line)' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-        <span className="icon-orb" style={{ width: 40, height: 40, fontSize: 17, background: d.isActive ? 'linear-gradient(135deg,#059669,#34d399)' : 'linear-gradient(135deg,#334155,#64748b)', color: d.isActive ? '#34d399' : '#64748b' }}>
+        <span className="icon-orb" style={{ width: 40, height: 40, fontSize: 17, background: d.isActive ? 'linear-gradient(135deg,#059669,#34d399)' : 'linear-gradient(135deg,#334155,#64748b)', color: d.isActive ? 'var(--c-green)' : '#64748b' }}>
           <span style={{ color: '#fff', display: 'inline-flex' }}><GlobalOutlined /></span>
         </span>
         <div style={{ flex: 1, minWidth: 220 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <a className="mono" href={`${typeof window !== 'undefined' ? window.location.protocol : 'https:'}//${d.domain}${port}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: '#fff' }}>
+            <a className="mono" href={`${typeof window !== 'undefined' ? window.location.protocol : 'https:'}//${d.domain}${port}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: 'var(--text-strong)' }}>
               {d.domain} <LinkOutlined style={{ fontSize: 11, opacity: 0.6 }} />
             </a>
             {d.isPrimary && <Tag color="purple" icon={<StarFilled />}>{x.primary}</Tag>}
@@ -65,7 +65,7 @@ function DomainRow({ tenantId, d, index }: { tenantId: string; d: Domain; index:
         <StatusPill status={d.isActive ? 'ACTIVE' : 'INACTIVE'} label={d.isActive ? x.live : x.offline} />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
           <span className="dim">{x.certificate}</span>
           <Select<SslStatus>
@@ -147,7 +147,7 @@ export function TenantDomainsPanel({ tenantId, tenantName, domains }: { tenantId
         <ol style={{ listStyle: 'none', padding: 0, margin: '4px 0 18px', display: 'grid', gap: 10 }}>
           {x.flow.map((s, i) => (
             <li key={s} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span style={{ width: 26, height: 26, borderRadius: 9, display: 'grid', placeItems: 'center', fontSize: 12.5, fontWeight: 700, background: 'rgba(124,92,255,0.18)', color: '#c4b5fd' }}>{i + 1}</span>
+              <span style={{ width: 26, height: 26, borderRadius: 9, display: 'grid', placeItems: 'center', fontSize: 12.5, fontWeight: 700, background: 'rgb(var(--violet-rgb) / 0.18)', color: 'var(--c-violet-soft)' }}>{i + 1}</span>
               <span>{s}</span>
             </li>
           ))}

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_Tamil, Plus_Jakarta_Sans } from 'next/font/google';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { AuroraBackground } from '@/components/layouts/AuroraBackground';
 import './globals.css';
@@ -22,11 +22,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // The viewer's language (cookie) renders on the server, so there is no flash of English.
   const saved = (await cookies()).get(LOCALE_COOKIE)?.value;
   const locale = isLocale(saved) ? saved : 'en';
+  const theme = (await headers()).get('x-gc-theme') === 'festive' ? 'festive' : 'dark';
   return (
-    <html lang={locale} className={`${sans.variable} ${tamil.variable}`}>
+    // data-theme changes on the client when moving in and out of the console.
+    <html lang={locale} data-theme={theme} suppressHydrationWarning className={`${sans.variable} ${tamil.variable}`}>
       <body>
         <AuroraBackground />
-        <Providers locale={locale}>
+        <Providers locale={locale} initialTheme={theme}>
           <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>{children}</div>
         </Providers>
       </body>

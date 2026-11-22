@@ -4,11 +4,12 @@ import { Skeleton } from 'antd';
 import type { ReactNode } from 'react';
 import { AnimatedNumber } from '../common/AnimatedNumber';
 import { GlassCard } from '../common/Glass';
+import { alpha } from '@/utils/color';
 
 const TONES = {
-  violet: ['#7c5cff', '#a78bfa'],
-  cyan: ['#0891b2', '#22d3ee'],
-  pink: ['#db2777', '#f472b6'],
+  violet: ['var(--violet)', 'var(--violet-2)'],
+  cyan: ['var(--cyan)', 'var(--cyan-2)'],
+  pink: ['var(--pink)', 'var(--pink-2)'],
   amber: ['#d97706', '#fbbf24'],
   emerald: ['#059669', '#34d399'],
 } as const;
@@ -39,7 +40,7 @@ export function StatCard({
         aria-hidden
         style={{
           position: 'absolute', right: -40, top: -40, width: 140, height: 140, borderRadius: '50%',
-          background: `radial-gradient(circle, ${to}33, transparent 70%)`, pointerEvents: 'none',
+          background: `radial-gradient(circle, ${alpha(to, 0.2)}, transparent 70%)`, pointerEvents: 'none',
         }}
       />
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { GlassCard } from '@/components/common/Glass';
+import { SupportContacts } from '@/features/customers/SupportContacts';
 import { MemberChitView } from '@/features/membership/MemberChitView';
 import { rememberedMemberId, useMemberLookup, type MemberView } from '@/features/membership/membership-api';
 import { PublicBusinessGate, PublicHeader } from '@/features/membership/PublicBusinessGate';
@@ -71,13 +72,15 @@ function MyChit({ b }: { b: PublicBranding }) {
                 <Button type="primary" htmlType="submit" block loading={lookup.isPending} icon={<SearchOutlined />} style={{ height: 50 }}>{m.show}</Button>
               </Form>
               <p className="dim" style={{ fontSize: 12.5, textAlign: 'center', margin: '16px 0 0' }}>
-                {m.lostId(b.displayName, b.supportPhone)}
+                {m.lostId(b.displayName, null)}
               </p>
             </GlassCard>
+            <SupportContacts b={b} style={{ marginTop: 22 }} />
           </motion.div>
         ) : (
           <motion.div key="view" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <MemberChitView view={view} businessName={b.displayName} />
+            <SupportContacts b={b} style={{ marginTop: 24 }} />
           </motion.div>
         )}
       </AnimatePresence>

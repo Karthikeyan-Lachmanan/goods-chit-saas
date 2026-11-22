@@ -9,18 +9,20 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { GlassCard, Stagger } from '@/components/common/Glass';
-import { StatusPill } from '@/components/common/StatusPill';
+import { ink, StatusPill } from '@/components/common/StatusPill';
 import { usePublicBranding, useSendOtp } from '@/features/customers/public-api';
+import { supportPhonesOf } from '@/features/customers/SupportContacts';
 import { useMyProfile, useUpdateMyProfile, type ProfilePatch } from '@/features/customers/portal-api';
 import { MyPlans } from '@/features/subscriptions/MyPlans';
 import { ApiError, errorMessage } from '@/services/api/client';
 import { useAuth } from '@/services/auth/AuthProvider';
 import { formatDate } from '@/utils/format';
 import { useI18n } from '@/i18n';
+import { alpha } from '@/utils/color';
 
 const UPCOMING = [
-  { icon: <WalletOutlined />, key: 'payments', tone: '#f472b6' },
-  { icon: <FileDoneOutlined />, key: 'receipts', tone: '#a78bfa' },
+  { icon: <WalletOutlined />, key: 'payments', tone: 'var(--pink-2)' },
+  { icon: <FileDoneOutlined />, key: 'receipts', tone: 'var(--violet-2)' },
   { icon: <CarOutlined />, key: 'delivery', tone: '#34d399' },
 ] as const;
 
@@ -30,9 +32,9 @@ function Banner({ tone, icon, title, children, action }: { tone: string; icon: R
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       role="status"
-      style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', padding: '16px 20px', borderRadius: 18, background: `${tone}14`, border: `1px solid ${tone}44`, marginBottom: 16 }}
+      style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', padding: '16px 20px', borderRadius: 18, background: `${alpha(tone, 0.08)}`, border: `1px solid ${alpha(tone, 0.27)}`, marginBottom: 16 }}
     >
-      <span style={{ fontSize: 22, color: tone, display: 'inline-flex' }}>{icon}</span>
+      <span style={{ fontSize: 22, color: ink(tone), display: 'inline-flex' }}>{icon}</span>
       <div style={{ flex: 1, minWidth: 220 }}>
         <div style={{ fontWeight: 700 }}>{title}</div>
         <div className="dim" style={{ fontSize: 13.5 }}>{children}</div>
@@ -100,7 +102,7 @@ export default function PortalHome() {
       )}
       {me?.customer?.emailVerificationRequired && (
         <Banner
-          tone="#a78bfa"
+          tone="var(--violet-2)"
           icon={<WarningFilled />}
           title={x.verifyTitle}
           action={<Button type="primary" loading={sendOtp.isPending} onClick={verifyNow}>{x.verifyNow}</Button>}
@@ -131,7 +133,7 @@ export default function PortalHome() {
                         <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                           <MailOutlined className="dim" /> {c.email}
                           {c.emailVerifiedAt ? (
-                            <span style={{ color: '#34d399', fontSize: 12.5, fontWeight: 600 }}><SafetyCertificateFilled /> {x.verified}</span>
+                            <span style={{ color: 'var(--c-green)', fontSize: 12.5, fontWeight: 600 }}><SafetyCertificateFilled /> {x.verified}</span>
                           ) : (
                             <span className="dim" style={{ fontSize: 12.5 }}>{x.notVerified}</span>
                           )}
@@ -156,15 +158,15 @@ export default function PortalHome() {
               <p className="dim" style={{ marginTop: 0 }}>{x.aboutBody}</p>
               <div style={{ display: 'grid', gap: 10 }}>
                 {branding.data?.supportEmail && (
-                  <a href={`mailto:${branding.data.supportEmail}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', color: 'inherit' }}>
+                  <a href={`mailto:${branding.data.supportEmail}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 14, background: 'var(--surface-2)', color: 'inherit' }}>
                     <MailOutlined /> {branding.data.supportEmail}
                   </a>
                 )}
-                {branding.data?.supportPhone && (
-                  <a href={`tel:${branding.data.supportPhone.replace(/\s/g, '')}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', color: 'inherit' }}>
-                    <PhoneOutlined /> {branding.data.supportPhone}
+                {branding.data && supportPhonesOf(branding.data).map((p) => (
+                  <a key={`${p.number}-${p.label ?? ''}`} href={`tel:${p.number.replace(/[^\d+]/g, '')}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 14, background: 'var(--surface-2)', color: 'inherit' }}>
+                    <PhoneOutlined /> {p.number}{p.label && <span className="dim">· {p.label}</span>}
                   </a>
-                )}
+                ))}
                 {!branding.data?.supportEmail && !branding.data?.supportPhone && <span className="dim">{x.noContact}</span>}
               </div>
             </GlassCard>
@@ -173,7 +175,7 @@ export default function PortalHome() {
             <GlassCard title={x.coming} extra={<span className="eyebrow" style={{ padding: '4px 10px', fontSize: 10.5 }}>{x.soon}</span>}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
                 {UPCOMING.map((m) => (
-                  <div key={m.key} style={{ padding: 16, borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div key={m.key} style={{ padding: 16, borderRadius: 16, background: 'var(--surface-1)', border: '1px dashed var(--line-strong)', display: 'flex', alignItems: 'center', gap: 12 }}>
                     <span style={{ color: m.tone, fontSize: 18, display: 'inline-flex' }}>{m.icon}</span>
                     <span style={{ fontWeight: 600 }}>{x.upcoming[m.key]}</span>
                   </div>

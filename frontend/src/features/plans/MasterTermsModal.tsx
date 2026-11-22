@@ -45,7 +45,7 @@ export function MasterTermsModal({ open, onClose }: { open: boolean; onClose: ()
   return (
     <Modal
       open={open}
-      title={<span><FileProtectOutlined style={{ color: '#a78bfa', marginRight: 8 }} />{b.masterTitle}</span>}
+      title={<span><FileProtectOutlined style={{ color: 'var(--c-violet)', marginRight: 8 }} />{b.masterTitle}</span>}
       okText={b.masterSave}
       okButtonProps={{ loading: save.isPending, disabled: !canEdit || !master.data }}
       onOk={ok}

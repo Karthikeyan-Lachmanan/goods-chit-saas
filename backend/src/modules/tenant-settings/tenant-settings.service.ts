@@ -3,7 +3,9 @@ import { Prisma } from '@prisma/client';
 import type { AuthContext } from '../../common/types/request-context';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit-logs/audit.service';
-import { UpdateTenantSettingsDto } from './dto/update-settings.dto';
+import { BrandingDto, UpdateTenantSettingsDto } from './dto/update-settings.dto';
+import { readSupportPhones } from './tenant-branding.service';
+import { logoUrl } from './tenant-logo.service';
 
 const SELECT = {
   requireEmailVerification: true,
@@ -25,9 +27,13 @@ export class TenantSettingsService {
   ) {}
 
   async get(tenantId: string) {
-    const s = await this.prisma.withTenant(tenantId, (tx) => tx.tenantSettings.findUnique({ where: { tenantId }, select: SELECT }));
-    if (!s) throw new NotFoundException('Tenant settings not found');
-    return present(s);
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { tenantSlug: true } });
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const s = await tx.tenantSettings.findUnique({ where: { tenantId }, select: SELECT });
+      if (!s) throw new NotFoundException('Tenant settings not found');
+      const logo = await tx.tenantLogo.findUnique({ where: { tenantId }, select: { updatedAt: true } });
+      return { ...present(s), logoUrl: logoUrl(tenant.tenantSlug, logo?.updatedAt) };
+    });
   }
 
   /** Only callers holding tenant.settings.update reach this (enforced by the controller policy). */
@@ -39,7 +45,7 @@ export class TenantSettingsService {
       const json = (before.settingsJson ?? {}) as Record<string, unknown>;
       const { branding, ...flat } = dto;
       const settingsJson = branding
-        ? { ...json, branding: { ...((json.branding as object) ?? {}), ...stripUndefined(branding) } }
+        ? { ...json, branding: { ...((json.branding as object) ?? {}), ...stripUndefined(normalizeBranding(branding)) } }
         : json;
       const after = await tx.tenantSettings.update({
         where: { tenantId },
@@ -55,6 +61,15 @@ export class TenantSettingsService {
   }
 }
 
+/** A new phone list also rewrites the legacy single `supportPhone` (its first number). */
+function normalizeBranding(b: BrandingDto): Record<string, unknown> {
+  if (!b.supportPhones) return { ...b };
+  const supportPhones = b.supportPhones
+    .map((p) => ({ label: p.label?.trim() || null, number: p.number.trim() }))
+    .filter((p) => p.number);
+  return { ...b, supportPhones, supportPhone: supportPhones[0]?.number ?? null };
+}
+
 function stripUndefined<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 }
@@ -62,5 +77,6 @@ function stripUndefined<T extends object>(o: T): Partial<T> {
 function present(s: { settingsJson: Prisma.JsonValue } & Record<string, unknown>) {
   const { settingsJson, ...rest } = s;
   const json = (settingsJson ?? {}) as Record<string, unknown>;
-  return { ...rest, branding: (json.branding as object) ?? {} };
+  const branding = (json.branding as Record<string, unknown>) ?? {};
+  return { ...rest, branding: { ...branding, supportPhones: readSupportPhones(branding) } };
 }

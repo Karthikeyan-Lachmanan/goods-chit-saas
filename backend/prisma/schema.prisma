@@ -115,6 +115,7 @@ model Tenant {
 
   domains                TenantDomain[]
   settings               TenantSettings?
+  logo                   TenantLogo?
   roles                  Role[]
   memberships            TenantUser[]
   rolePermissions        RolePermission[]
@@ -273,6 +274,20 @@ model TenantSettings {
 
   @@unique([tenantId, id])
   @@map("tenant_settings")
+}
+
+/// The business logo, kept in the database because the app host has no persistent disk.
+/// Resized in the browser before upload, so each row is small (<= 64 KB).
+model TenantLogo {
+  tenantId  String   @id @map("tenant_id") @db.Uuid
+  content   Bytes
+  mimeType  String   @map("mime_type") @db.VarChar(32)
+  byteSize  Int      @map("byte_size")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("tenant_logos")
 }
 
 model Role {

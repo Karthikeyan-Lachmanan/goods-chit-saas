@@ -67,10 +67,10 @@ function EmiPayments({ s, payments, onRecord, ask }: { s: SubscriptionDetail; pa
             role="listitem"
             style={{
               display: 'grid', gridTemplateColumns: '34px 1fr auto', gap: 12, alignItems: 'center', padding: '10px 12px', borderRadius: 12,
-              background: isNext ? 'rgba(124,92,255,0.12)' : 'rgba(255,255,255,0.035)', border: `1px solid ${isNext ? 'rgba(167,139,250,0.45)' : 'rgba(255,255,255,0.06)'}`,
+              background: isNext ? 'rgb(var(--violet-rgb) / 0.12)' : 'var(--surface-1)', border: `1px solid ${isNext ? 'rgb(var(--violet-2-rgb) / 0.45)' : 'var(--line)'}`,
             }}
           >
-            <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12.5, background: 'rgba(124,92,255,0.16)', color: '#c4b5fd' }}>{i.installmentNumber}</span>
+            <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 12.5, background: 'rgb(var(--violet-rgb) / 0.16)', color: 'var(--c-violet-soft)' }}>{i.installmentNumber}</span>
             <span style={{ minWidth: 0 }}>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <strong>{formatMoney(i.amountDue)}</strong>
@@ -331,8 +331,8 @@ export function MemberDrawer({ id, onClose, onEnroll, onRecord }: {
                             <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
                               {c.email}
                               {c.emailVerifiedAt
-                                ? <span style={{ color: '#34d399', fontWeight: 600, fontSize: 12.5 }}><SafetyCertificateFilled /> {cd.verified}</span>
-                                : <span style={{ color: '#fbbf24', fontSize: 12.5 }}><WarningOutlined /> {cd.unverified}</span>}
+                                ? <span style={{ color: 'var(--c-green)', fontWeight: 600, fontSize: 12.5 }}><SafetyCertificateFilled /> {cd.verified}</span>
+                                : <span style={{ color: 'var(--c-amber)', fontSize: 12.5 }}><WarningOutlined /> {cd.unverified}</span>}
                             </span>
                           ),
                         },

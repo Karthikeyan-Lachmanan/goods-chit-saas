@@ -10,9 +10,9 @@ export const groupLabel = (key: string, fallback: string, t: Dict) => t.team.gro
 
 /** Presentation metadata for permission groups. */
 export const PERMISSION_GROUPS: Record<string, { label: string; icon: ReactNode; tone: string }> = {
-  customer: { label: 'Customers', icon: <UserOutlined />, tone: '#7c5cff' },
+  customer: { label: 'Customers', icon: <UserOutlined />, tone: 'var(--violet)' },
   plan: { label: 'Chit plans', icon: <GiftOutlined />, tone: '#22d3ee' },
-  payment: { label: 'Payments', icon: <WalletOutlined />, tone: '#f472b6' },
+  payment: { label: 'Payments', icon: <WalletOutlined />, tone: 'var(--pink-2)' },
   tenant: { label: 'Workspace', icon: <SettingOutlined />, tone: '#38bdf8' },
   staff: { label: 'Staff & roles', icon: <TeamOutlined />, tone: '#fb7185' },
 };

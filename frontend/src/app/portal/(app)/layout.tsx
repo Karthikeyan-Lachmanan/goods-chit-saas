@@ -37,7 +37,7 @@ function CustomerShell({ children }: { children: ReactNode }) {
         style={{ position: 'sticky', top: 14, zIndex: 20, margin: '14px auto 0', width: 'calc(100% - 28px)', maxWidth: 1120, height: 64, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 0 18px' }}
       >
         <Link href="/portal" style={{ color: 'inherit', textDecoration: 'none', minWidth: 0 }}>
-          <BrandMark label={branding.data?.displayName ?? me?.tenant?.tenantName ?? ''} />
+          <BrandMark label={branding.data?.displayName ?? me?.tenant?.tenantName ?? ''} logoUrl={branding.data?.logoUrl ?? me?.tenant?.logoUrl} />
         </Link>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         <LanguageSwitch size="small" />
@@ -53,7 +53,7 @@ function CustomerShell({ children }: { children: ReactNode }) {
             }}
           >
             <button type="button" aria-label={t.shell.accountMenu} style={{ background: 'transparent', border: 0, cursor: 'pointer', padding: 4, borderRadius: 14 }}>
-              <Avatar size={38} style={{ background: 'linear-gradient(135deg,#7c5cff,#22d3ee)', fontWeight: 700 }}>{initials(me.user.name)}</Avatar>
+              <Avatar size={38} style={{ background: 'linear-gradient(135deg, var(--violet), var(--cyan-2))', fontWeight: 700 }}>{initials(me.user.name)}</Avatar>
             </button>
           </Dropdown>
         )}

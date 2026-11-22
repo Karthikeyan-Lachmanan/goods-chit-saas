@@ -24,7 +24,31 @@ export function useSettings(enabled = true) {
   return useQuery({ queryKey: ['tenant', t, 'settings'], queryFn: () => api<TenantSettings>('/tenant/settings'), enabled });
 }
 
-export type SettingsPatch = Partial<Omit<TenantSettings, 'updatedAt' | 'branding'>> & { branding?: Branding };
+export type SettingsPatch = Partial<Omit<TenantSettings, 'updatedAt' | 'branding' | 'logoUrl'>> & { branding?: Branding };
+
+/** After a logo change: refresh settings, the signed-in user (console sidebar) and public branding. */
+function useLogoChanged() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidate('settings');
+  const { reload } = useAuth();
+  return () => Promise.all([invalidate(), reload(), qc.invalidateQueries({ queryKey: ['public-branding'] })]);
+}
+
+export function useUploadLogo() {
+  const changed = useLogoChanged();
+  return useMutation({
+    mutationFn: (data: string) => api<{ logoUrl: string | null }>('/tenant/settings/logo', { method: 'PUT', body: { data } }),
+    onSuccess: changed,
+  });
+}
+
+export function useRemoveLogo() {
+  const changed = useLogoChanged();
+  return useMutation({
+    mutationFn: () => api<{ logoUrl: null }>('/tenant/settings/logo', { method: 'DELETE' }),
+    onSuccess: changed,
+  });
+}
 
 export function useUpdateSettings() {
   const invalidate = useInvalidate('settings');

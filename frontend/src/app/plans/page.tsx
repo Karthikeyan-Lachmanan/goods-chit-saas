@@ -46,7 +46,7 @@ function Catalogue() {
   return (
     <div style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px 80px' }}>
       <div className="glass" style={{ position: 'sticky', top: 16, zIndex: 10, margin: '16px 0 0', height: 64, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 0 20px' }}>
-        <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}><BrandMark label={b.displayName} /></Link>
+        <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}><BrandMark label={b.displayName} logoUrl={b.logoUrl} /></Link>
         <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>
           <LanguageSwitch size="small" />
           {me?.scope === 'customer' ? <Link href="/portal"><Button>{k.myAccount}</Button></Link> : <Link href="/my-chit"><Button>{k.myChit}</Button></Link>}

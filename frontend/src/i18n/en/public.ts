@@ -57,6 +57,10 @@ export const site = {
     chitTitle: 'My chit',
     chitSubtitle: 'Enter the business ID to check your chit.',
   },
+  support: {
+    title: 'Need help? Call us',
+    call: (n: string) => `Call ${n}`,
+  },
 };
 
 /** Plan figures and terms, shared by the public pages, the portal and the console. */

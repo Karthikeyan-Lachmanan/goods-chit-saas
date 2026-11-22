@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BrandMark } from '@/components/common/BrandMark';
+import { BrandMark, LogoImage } from '@/components/common/BrandMark';
 import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 import { useI18n } from '@/i18n';
 import { GlassCard, Stagger, fadeUp } from '@/components/common/Glass';
@@ -18,15 +18,16 @@ import { homeFor } from '@/components/layouts/RequireAuth';
 import { useApplyBranding, usePublicBranding } from '@/features/customers/public-api';
 import { useAuth } from '@/services/auth/AuthProvider';
 import { currentHostKind, PLATFORM_HOST, PLATFORM_NAME, type HostKind } from '@/services/tenant/host-context';
+import { alpha } from '@/utils/color';
 
 /** Icons and colours; the words come from the dictionary (same order). */
 const FEATURE_STYLE = [
-  { icon: <ShopOutlined />, tone: '#7c5cff' },
+  { icon: <ShopOutlined />, tone: 'var(--violet)' },
   { icon: <CalendarOutlined />, tone: '#22d3ee' },
-  { icon: <WalletOutlined />, tone: '#f472b6' },
+  { icon: <WalletOutlined />, tone: 'var(--pink-2)' },
   { icon: <SafetyCertificateOutlined />, tone: '#34d399' },
   { icon: <GiftOutlined />, tone: '#fbbf24' },
-  { icon: <AuditOutlined />, tone: '#a78bfa' },
+  { icon: <AuditOutlined />, tone: 'var(--violet-2)' },
 ];
 
 /** Illustrative only: shows the kind of irregular schedule the plan builder supports. */
@@ -37,7 +38,7 @@ const SAMPLE_SCHEDULE = [
   { n: 4, month: 3, amount: 1000, state: 'UPCOMING' },
 ];
 
-function TopBar({ label, signInHref = '/login' }: { label: string; signInHref?: string }) {
+function TopBar({ label, signInHref = '/login', logoUrl }: { label: string; signInHref?: string; logoUrl?: string | null }) {
   const { t } = useI18n();
   return (
     <motion.div
@@ -47,7 +48,7 @@ function TopBar({ label, signInHref = '/login' }: { label: string; signInHref?: 
       className="glass"
       style={{ position: 'sticky', top: 16, zIndex: 10, margin: '16px auto 0', maxWidth: 1180, height: 64, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 0 20px', width: 'calc(100% - 32px)' }}
     >
-      <BrandMark label={label} />
+      <BrandMark label={label} logoUrl={logoUrl} />
       <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>
         <LanguageSwitch size="small" />
         <Link href={signInHref}>
@@ -61,7 +62,7 @@ function TopBar({ label, signInHref = '/login' }: { label: string; signInHref?: 
 function SchedulePreview() {
   const { t } = useI18n();
   const p = t.site.platform;
-  const colors: Record<string, string> = { PAID: '#34d399', DUE: '#fbbf24', UPCOMING: 'rgba(226,232,255,0.45)' };
+  const colors: Record<string, string> = { PAID: '#34d399', DUE: '#fbbf24', UPCOMING: 'var(--text-dim)' };
   const start = dayjs().startOf('month').date(5);
   return (
     <motion.div
@@ -83,9 +84,9 @@ function SchedulePreview() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6 + i * 0.12, duration: 0.5 }}
-              style={{ display: 'grid', gridTemplateColumns: '32px 1fr auto', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ display: 'grid', gridTemplateColumns: '32px 1fr auto', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'var(--surface-1)', border: '1px solid var(--line)' }}
             >
-              <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, background: `${colors[r.state]}22`, color: colors[r.state] }}>{r.n}</span>
+              <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, background: `${alpha(colors[r.state], 0.13)}`, color: colors[r.state] }}>{r.n}</span>
               <span>
                 <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>{start.add(r.month, 'month').format('DD MMM')}</span>
                 <span style={{ fontSize: 12, color: colors[r.state] }}>{t.common.status[r.state]}</span>
@@ -94,7 +95,7 @@ function SchedulePreview() {
             </motion.div>
           ))}
         </div>
-        <div style={{ marginTop: 18, height: 8, borderRadius: 99, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+        <div style={{ marginTop: 18, height: 8, borderRadius: 99, background: 'var(--line)', overflow: 'hidden' }}>
           <motion.div initial={{ width: 0 }} animate={{ width: '50%' }} transition={{ delay: 1.2, duration: 1.2, ease: [0.22, 1, 0.36, 1] }} style={{ height: '100%', background: 'var(--grad)', borderRadius: 99 }} />
         </div>
         <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>{p.sampleCollected}</div>
@@ -130,7 +131,7 @@ function PlatformLanding() {
         <Stagger style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 18 }}>
           {p.features.map((f, i) => (
             <GlassCard key={f.title} interactive padding={26}>
-              <span className="icon-orb" style={{ background: `linear-gradient(135deg, ${FEATURE_STYLE[i]!.tone}, ${FEATURE_STYLE[i]!.tone}88)`, color: FEATURE_STYLE[i]!.tone, marginBottom: 18 }}>
+              <span className="icon-orb" style={{ background: `linear-gradient(135deg, ${FEATURE_STYLE[i]!.tone}, ${alpha(FEATURE_STYLE[i]!.tone, 0.53)})`, color: FEATURE_STYLE[i]!.tone, marginBottom: 18 }}>
                 <span style={{ color: '#fff', display: 'inline-flex' }}>{FEATURE_STYLE[i]!.icon}</span>
               </span>
               <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 8, letterSpacing: '-0.01em' }}>{f.title}</div>
@@ -170,9 +171,14 @@ function TenantLanding() {
   }
   return (
     <>
-      <TopBar label={data.displayName} signInHref="/portal/login" />
+      <TopBar label={data.displayName} signInHref="/portal/login" logoUrl={data.logoUrl} />
       <section style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(64px, 12vw, 140px) 24px 60px', textAlign: 'center' }}>
         <Stagger>
+          {data.logoUrl && (
+            <motion.div variants={fadeUp} style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
+              <LogoImage src={data.logoUrl} size={96} alt={data.displayName} />
+            </motion.div>
+          )}
           <motion.div variants={fadeUp} className="eyebrow">{x.welcome}</motion.div>
           <motion.h1 variants={fadeUp} style={{ fontSize: 'clamp(38px, 6vw, 64px)', lineHeight: 1.05, letterSpacing: '-0.02em', fontWeight: 800, margin: '22px 0 18px' }}>
             <span className="text-gradient">{data.displayName}</span>

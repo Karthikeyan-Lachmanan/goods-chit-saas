@@ -46,7 +46,7 @@ function NavList({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed
             style={{
               position: 'relative', display: 'flex', alignItems: 'center', gap: 14, height: 46,
               padding: collapsed ? 0 : '0 14px', justifyContent: collapsed ? 'center' : 'flex-start',
-              borderRadius: 14, color: active ? '#fff' : 'rgba(226,232,255,0.66)', fontWeight: 600, fontSize: 14,
+              borderRadius: 14, color: active ? '#fff' : 'var(--text-dim)', fontWeight: 600, fontSize: 14,
               textDecoration: 'none', transition: 'color .2s',
             }}
           >
@@ -56,15 +56,15 @@ function NavList({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 style={{
                   position: 'absolute', inset: 0, borderRadius: 14,
-                  background: 'linear-gradient(120deg, rgba(124,92,255,0.28), rgba(34,211,238,0.12))',
-                  border: '1px solid rgba(167,139,250,0.35)', boxShadow: '0 10px 30px -12px rgba(124,92,255,0.7)',
+                  background: 'var(--nav-active-bg)',
+                  border: '1px solid var(--nav-active-border)', boxShadow: 'var(--nav-active-shadow)',
                 }}
               />
             )}
             <span style={{ position: 'relative', fontSize: 18, display: 'inline-flex' }}>{item.icon}</span>
             {!collapsed && <span style={{ position: 'relative', flex: 1 }}>{item.label}</span>}
             {!collapsed && item.badge && (
-              <span style={{ position: 'relative', fontSize: 10.5, padding: '2px 8px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', color: 'rgba(226,232,255,0.6)' }}>
+              <span style={{ position: 'relative', fontSize: 10.5, padding: '2px 8px', borderRadius: 999, background: 'var(--line)', color: 'var(--text-dim)' }}>
                 {item.badge}
               </span>
             )}
@@ -82,7 +82,7 @@ function NavList({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed
   );
 }
 
-export function AppShell({ nav, children, workspaceLabel, workspaceSub }: { nav: NavItem[]; children: ReactNode; workspaceLabel: string; workspaceSub: string }) {
+export function AppShell({ nav, children, workspaceLabel, workspaceSub, logoUrl }: { nav: NavItem[]; children: ReactNode; workspaceLabel: string; workspaceSub: string; logoUrl?: string | null }) {
   const { me, logout, can } = useAuth();
   const { t } = useI18n();
   const { message } = App.useApp();
@@ -127,11 +127,11 @@ export function AppShell({ nav, children, workspaceLabel, workspaceSub }: { nav:
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingBlock: 22 }}>
       <div style={{ padding: isCollapsed ? '0 0 26px' : '0 24px 26px', display: 'flex', justifyContent: isCollapsed ? 'center' : 'flex-start' }}>
         <Link href="/" style={{ color: 'inherit', textDecoration: 'none', minWidth: 0 }}>
-          <BrandMark showLabel={!isCollapsed} />
+          <BrandMark showLabel={!isCollapsed} logoUrl={logoUrl} />
         </Link>
       </div>
       {!isCollapsed && (
-        <div style={{ margin: '0 16px 20px', padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ margin: '0 16px 20px', padding: '12px 14px', borderRadius: 14, background: 'var(--surface-1)', border: '1px solid var(--line)' }}>
           <div className="dim" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{workspaceSub}</div>
           <div style={{ fontWeight: 700, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{workspaceLabel}</div>
         </div>
@@ -173,7 +173,7 @@ export function AppShell({ nav, children, workspaceLabel, workspaceSub }: { nav:
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
             {isMobile && <Button type="text" aria-label={t.shell.openNav} icon={<MenuOutlined />} onClick={() => setMobileOpen(true)} />}
-            {isMobile ? <BrandMark size={28} /> : (
+            {isMobile ? <BrandMark size={28} logoUrl={logoUrl} /> : (
               <span style={{ fontSize: 13.5, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                 <span className="dim">{workspaceLabel}</span>
                 {activeItem && (
@@ -210,7 +210,7 @@ export function AppShell({ nav, children, workspaceLabel, workspaceSub }: { nav:
                     <span className="dim" style={{ display: 'block', fontSize: 12 }}>{me.role?.roleName ? roleLabel(me.role.roleName, t) : me.scope === 'platform' ? t.shell.superAdmin : ''}</span>
                   </span>
                 )}
-                <Avatar size={38} style={{ background: 'linear-gradient(135deg,#7c5cff,#22d3ee)', fontWeight: 700 }}>{initials(me.user.name)}</Avatar>
+                <Avatar size={38} style={{ background: 'var(--grad)', fontWeight: 700 }}>{initials(me.user.name)}</Avatar>
               </button>
             </Dropdown>
           )}

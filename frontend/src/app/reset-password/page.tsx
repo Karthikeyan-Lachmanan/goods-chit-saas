@@ -46,7 +46,7 @@ function ResetInner() {
     return (
       <PublicAuthLayout branding={branding.data} title={r.changed}>
         <Result
-          icon={<CheckCircleFilled style={{ color: '#34d399' }} />}
+          icon={<CheckCircleFilled style={{ color: 'var(--c-green)' }} />}
           title={r.allSet}
           subTitle={r.changedBody}
           extra={<Link href={signIn}><Button type="primary" size="large">{a.signIn}</Button></Link>}

@@ -3,7 +3,7 @@
 import { CheckOutlined, CloseOutlined, StopOutlined } from '@ant-design/icons';
 import { App, Button, Col, Drawer, Form, Input, Modal, Progress, Row, Skeleton, Space, Tabs } from 'antd';
 import { useState } from 'react';
-import { StatusPill } from '@/components/common/StatusPill';
+import { ink, StatusPill } from '@/components/common/StatusPill';
 import { GoodsList, PlanTerms, ScheduleList } from '@/features/plans/PlanPresentation';
 import { TermsCard } from '@/features/plans/TermsCard';
 import { useI18n } from '@/i18n';
@@ -16,9 +16,9 @@ import { formatMoney } from '@/utils/money';
 
 function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <div style={{ padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div style={{ padding: 12, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
       <div className="dim" style={{ fontSize: 12 }}>{label}</div>
-      <div style={{ fontWeight: 800, fontSize: 17, color: tone }}>{value}</div>
+      <div style={{ fontWeight: 800, fontSize: 17, color: tone ? ink(tone) : undefined }}>{value}</div>
     </div>
   );
 }
@@ -33,10 +33,10 @@ export function SubscriptionSummary({ s }: { s: SubscriptionDetail }) {
         <Col span={12}><Figure label={d.agreedTotal} value={formatMoney(s.agreedTotalValue)} /></Col>
         <Col span={12}><Figure label={d.outstanding} value={formatMoney(s.summary.outstanding)} /></Col>
         <Col span={12}><Figure label={d.nextInstallment} value={s.summary.nextInstallment ? `${formatMoney(s.summary.nextInstallment.amount)} · ${formatDate(s.summary.nextInstallment.dueDate)}` : d.allPaid} /></Col>
-        <Col span={12}><Figure label={d.overdue} value={s.summary.overdueCount ? `${s.summary.overdueCount} · ${formatMoney(s.summary.overdueAmount)}` : d.none} tone={s.summary.overdueCount ? '#fb7185' : undefined} /></Col>
+        <Col span={12}><Figure label={d.overdue} value={s.summary.overdueCount ? `${s.summary.overdueCount} · ${formatMoney(s.summary.overdueAmount)}` : d.none} tone={s.summary.overdueCount ? 'var(--c-red)' : undefined} /></Col>
       </Row>
       <div className="dim" style={{ fontSize: 12.5, marginBottom: 4 }}>{d.paidOf(s.summary.installmentsPaid, s.summary.installmentCount)}</div>
-      <Progress percent={pct} showInfo={false} strokeColor={{ '0%': '#7c5cff', '100%': '#22d3ee' }} railColor="rgba(255,255,255,0.06)" />
+      <Progress percent={pct} showInfo={false} strokeColor={{ '0%': 'var(--violet)', '100%': 'var(--cyan-2)' }} railColor="var(--line)" />
     </>
   );
 }
@@ -98,7 +98,7 @@ export function SubscriptionDrawer({ id, onClose }: { id: string | null; onClose
             </div>
           )}
           {s.statusReason && <p className="dim" style={{ marginTop: 0 }}>{d.reason(s.statusReason)}</p>}
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18, padding: 14, borderRadius: 14, background: 'rgba(255,255,255,0.035)' }}>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18, padding: 14, borderRadius: 14, background: 'var(--surface-1)' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 700 }}>{s.customer.name} <span className="dim mono" style={{ fontSize: 12 }}>{s.customer.customerNumber}</span></div>
               <div className="dim" style={{ fontSize: 13 }}>{s.customer.mobileNumber ?? '—'}{s.customer.email ? ` · ${s.customer.email}` : ''}</div>

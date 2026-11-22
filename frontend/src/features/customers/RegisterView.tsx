@@ -22,7 +22,7 @@ function FlowSteps({ verify, approve }: { verify: boolean; approve: boolean }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 22 }} aria-label={t.auth.register.stepsLabel}>
       {steps.map((s, i) => (
-        <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: i === 0 ? 'rgba(124,92,255,0.2)' : 'rgba(255,255,255,0.05)', color: i === 0 ? '#ddd6fe' : 'rgba(226,232,255,0.6)' }}>
+        <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: i === 0 ? 'rgb(var(--violet-rgb) / 0.2)' : 'var(--surface-2)', color: i === 0 ? '#ddd6fe' : 'var(--text-dim)' }}>
           {i + 1}. {s}
         </span>
       ))}
@@ -121,7 +121,7 @@ export function RegisterView() {
         </Button>
         {b.registration.requiresEmailVerification && (
           <p className="dim" style={{ fontSize: 12.5, margin: '14px 0 0', textAlign: 'center' }}>
-            <CheckCircleFilled style={{ color: '#34d399', marginRight: 6 }} />{g.codeNote}
+            <CheckCircleFilled style={{ color: 'var(--c-green)', marginRight: 6 }} />{g.codeNote}
           </p>
         )}
       </Form>

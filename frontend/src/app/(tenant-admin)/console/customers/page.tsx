@@ -27,6 +27,7 @@ import { useAuth } from '@/services/auth/AuthProvider';
 import type { Customer, MemberRow, MemberView } from '@/types/api';
 import { formatDate, initials } from '@/utils/format';
 import { formatMoney } from '@/utils/money';
+import { alpha } from '@/utils/color';
 
 const VIEWS: MemberView[] = ['MEMBERS', 'PENDING', 'DUE', 'VERIFY', 'DELIVER', 'NO_PLAN', 'SUSPENDED', 'ALL'];
 const OPEN = ['PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED', 'DEFAULTED'];
@@ -75,7 +76,7 @@ function PlanCell({ m }: { m: MemberRow }) {
   }
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><GiftOutlined style={{ color: '#a78bfa' }} /> {p.planName}</div>
+      <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><GiftOutlined style={{ color: 'var(--c-violet)' }} /> {p.planName}</div>
       <div className="dim" style={{ fontSize: 12 }}>
         <span className="mono">{p.subscriptionNumber}</span> · {formatDate(p.startDate)} – {formatDate(p.maturityDate)}
       </div>
@@ -92,15 +93,15 @@ function ProgressCell({ m }: { m: MemberRow }) {
   const pct = s.installmentCount ? Math.round((s.installmentsPaid / s.installmentCount) * 100) : 0;
   return (
     <div style={{ minWidth: 0 }}>
-      <Progress percent={pct} size="small" showInfo={false} strokeColor={{ from: '#7c5cff', to: '#22d3ee' }} style={{ margin: 0 }} />
+      <Progress percent={pct} size="small" showInfo={false} strokeColor={{ from: 'var(--violet)', to: 'var(--cyan-2)' }} style={{ margin: 0 }} />
       <div style={{ fontSize: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <span>{x.paid(s.installmentsPaid, s.installmentCount)}</span>
         {s.overdueCount > 0 ? (
-          <span style={{ color: '#f87171', fontWeight: 600 }}><WarningOutlined /> {x.overdue(s.overdueCount)}</span>
+          <span style={{ color: 'var(--c-red)', fontWeight: 600 }}><WarningOutlined /> {x.overdue(s.overdueCount)}</span>
         ) : p.status === 'COMPLETED' ? (
-          <span style={{ color: '#34d399' }}>{x.completedOn}</span>
+          <span style={{ color: 'var(--c-green)' }}>{x.completedOn}</span>
         ) : p.status === 'PARTIALLY_COMPLETED' ? (
-          <span style={{ color: '#a78bfa' }}>{x.closeEarly.closedEarly} · {formatMoney(s.totalPaid)}</span>
+          <span style={{ color: 'var(--c-violet)' }}>{x.closeEarly.closedEarly} · {formatMoney(s.totalPaid)}</span>
         ) : s.nextInstallment ? (
           <span className="dim">{x.next(formatDate(s.nextInstallment.dueDate))}</span>
         ) : null}
@@ -210,7 +211,7 @@ function CustomersInner() {
 
   const customerCell = (m: MemberRow) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      <Avatar size={38} style={{ background: 'linear-gradient(135deg,#4c1d95,#7c5cff)', fontWeight: 700, flex: 'none' }}>{initials(m.name)}</Avatar>
+      <Avatar size={38} style={{ background: 'linear-gradient(135deg, var(--violet-deep), var(--violet))', fontWeight: 700, flex: 'none' }}>{initials(m.name)}</Avatar>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
         <div className="dim" style={{ fontSize: 12 }}><span className="mono">{m.customerNumber}</span> · {m.mobileNumber ?? '—'}</div>
@@ -251,7 +252,7 @@ function CustomersInner() {
           ? [<Button key="app" size={size} type="primary" icon={<CheckOutlined />} loading={subAct.isPending && subAct.variables?.id === p.subscriptionId} onClick={() => approvePlan(m)}>{x.approvePlan}</Button>]
           : []),
       ...(p && p.pendingPayments > 0 && can('payment.verify')
-        ? [<Button key="v" size={size} onClick={() => setOpenId(m.id)} style={{ borderColor: 'rgba(34,211,238,0.5)', color: '#67e8f9' }}>{x.verifyCount(p.pendingPayments)}</Button>]
+        ? [<Button key="v" size={size} onClick={() => setOpenId(m.id)} style={{ borderColor: alpha('var(--c-cyan)', 0.5), color: 'var(--c-cyan)' }}>{x.verifyCount(p.pendingPayments)}</Button>]
         : []),
       ...(p?.next && can('payment.record')
         ? [
@@ -312,7 +313,7 @@ function CustomersInner() {
               icon={<WalletOutlined />}
               tone="emerald"
               loading={stats.isLoading}
-              hint={s && (s.pendingVerification.count > 0 ? <span style={{ color: '#fbbf24' }}>{x.stats.toVerify(s.pendingVerification.count)}</span> : x.stats.collectedHint(s.collectedThisMonth.count))}
+              hint={s && (s.pendingVerification.count > 0 ? <span style={{ color: 'var(--c-amber)' }}>{x.stats.toVerify(s.pendingVerification.count)}</span> : x.stats.collectedHint(s.collectedThisMonth.count))}
             />
           </Col>
         </Row>
@@ -368,7 +369,7 @@ function CustomersInner() {
                       tabIndex={0}
                       onClick={() => setOpenId(m.id)}
                       onKeyDown={(e) => e.key === 'Enter' && setOpenId(m.id)}
-                      style={{ padding: 14, borderRadius: 14, background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.07)', cursor: 'pointer', display: 'grid', gap: 10, minWidth: 0 }}
+                      style={{ padding: 14, borderRadius: 14, background: 'var(--surface-1)', border: '1px solid var(--line)', cursor: 'pointer', display: 'grid', gap: 10, minWidth: 0 }}
                     >
                       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                         <div style={{ minWidth: 0, flex: 1 }}>{customerCell(m)}</div>

@@ -13,7 +13,7 @@ import type { NextRequest } from 'next/server';
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:4000';
 
 const FORWARD_REQUEST_HEADERS = ['content-type', 'authorization', 'cookie', 'x-csrf-protection', 'x-tenant-slug', 'user-agent', 'accept'];
-const FORWARD_RESPONSE_HEADERS = ['content-type', 'cache-control', 'content-disposition', 'retry-after'];
+const FORWARD_RESPONSE_HEADERS = ['content-type', 'cache-control', 'content-disposition', 'retry-after', 'x-content-type-options', 'content-security-policy'];
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const { path } = await ctx.params;

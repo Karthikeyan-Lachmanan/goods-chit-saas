@@ -17,15 +17,15 @@ export function DnsInstructions({ domain }: { domain: Domain }) {
     [x.value, i.recordValue, true],
   ];
   return (
-    <div style={{ borderRadius: 16, padding: 18, background: 'rgba(124,92,255,0.07)', border: '1px solid rgba(124,92,255,0.25)' }}>
+    <div style={{ borderRadius: 16, padding: 18, background: 'rgb(var(--violet-rgb) / 0.07)', border: '1px solid rgb(var(--violet-rgb) / 0.25)' }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 700, marginBottom: 12 }}>
-        <InfoCircleOutlined style={{ color: '#a78bfa' }} /> {x.title}
+        <InfoCircleOutlined style={{ color: 'var(--c-violet)' }} /> {x.title}
       </div>
       <div style={{ display: 'grid', gap: 8 }}>
         {rows.map(([k, v, copy]) => (
           <div key={k} style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 12, alignItems: 'center' }}>
             <span className="dim" style={{ fontSize: 12.5 }}>{k}</span>
-            <Typography.Text copyable={copy ? { text: v } : false} className="mono" style={{ fontSize: 12.5, wordBreak: 'break-all', background: 'rgba(0,0,0,0.25)', padding: '6px 10px', borderRadius: 8 }}>
+            <Typography.Text copyable={copy ? { text: v } : false} className="mono" style={{ fontSize: 12.5, wordBreak: 'break-all', background: 'var(--surface-2)', padding: '6px 10px', borderRadius: 8 }}>
               {v}
             </Typography.Text>
           </div>

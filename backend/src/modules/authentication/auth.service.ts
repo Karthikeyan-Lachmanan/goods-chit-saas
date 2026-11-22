@@ -4,6 +4,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit-logs/audit.service';
 import { MembershipService } from '../authorization/membership.service';
 import { PasswordService } from './password.service';
+import { logoUrl } from '../tenant-settings/tenant-logo.service';
 import { hashRefreshToken, IssuedTokens, TokenService } from './token.service';
 
 const MAX_FAILED_LOGINS = 5;
@@ -216,16 +217,25 @@ export class AuthService {
     let tenant = null;
     let role = null;
     if (auth.tenantId) {
-      tenant = await this.prisma.tenant.findUnique({ where: { id: auth.tenantId }, select: { id: true, tenantName: true, tenantSlug: true } });
-      role = await this.prisma.withTenant(auth.tenantId, (tx) => tx.role.findUnique({ where: { id: auth.roleId }, select: { id: true, roleName: true } }));
+      const t = await this.prisma.tenant.findUnique({ where: { id: auth.tenantId }, select: { id: true, tenantName: true, tenantSlug: true } });
+      const [r, logo] = await this.prisma.withTenant(auth.tenantId, (tx) =>
+        Promise.all([
+          tx.role.findUnique({ where: { id: auth.roleId }, select: { id: true, roleName: true } }),
+          tx.tenantLogo.findUnique({ where: { tenantId: auth.tenantId! }, select: { updatedAt: true } }),
+        ]),
+      );
+      role = r;
+      tenant = t && { ...t, logoUrl: logoUrl(t.tenantSlug, logo?.updatedAt) };
     }
     return { user, scope: auth.scope, tenant, role, customer: null, permissions: [...auth.permissions].sort() };
   }
 
   private async customerMe(auth: AuthContext) {
     const tenantId = auth.tenantId!;
-    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true, tenantName: true, tenantSlug: true } });
+    const t = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true, tenantName: true, tenantSlug: true } });
     return this.prisma.withTenant(tenantId, async (tx) => {
+      const logo = await tx.tenantLogo.findUnique({ where: { tenantId }, select: { updatedAt: true } });
+      const tenant = t && { ...t, logoUrl: logoUrl(t.tenantSlug, logo?.updatedAt) };
       const c = await tx.customer.findUniqueOrThrow({
         where: { id: auth.customerId! },
         select: { id: true, customerNumber: true, name: true, email: true, emailVerifiedAt: true, status: true },

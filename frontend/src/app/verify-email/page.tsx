@@ -91,7 +91,7 @@ function VerifyInner() {
       <AnimatePresence mode="wait">
         {done ? (
           <motion.div key="done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} style={{ textAlign: 'center', padding: '18px 0 6px' }}>
-            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} style={{ fontSize: 56, color: '#34d399' }}>
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15 }} style={{ fontSize: 56, color: 'var(--c-green)' }}>
               <SafetyCertificateFilled />
             </motion.div>
             <div style={{ fontWeight: 700, fontSize: 18, marginTop: 8 }}>{v.verified}</div>
