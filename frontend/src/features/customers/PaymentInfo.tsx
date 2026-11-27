@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckOutlined, CopyOutlined, MobileOutlined, WalletOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
+import { Button, Modal } from 'antd';
 import { useState } from 'react';
 import { GlassCard } from '@/components/common/Glass';
 import { useI18n } from '@/i18n';
@@ -23,6 +23,7 @@ export function PaymentInfo({ b, style }: { b: PublicBranding; style?: React.CSS
   const { t } = useI18n();
   const p = t.site.pay;
   const [copied, setCopied] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const upi = b.paymentUpi?.trim() || null;
   const qr = b.paymentQrUrl || null;
   if (!upi && !qr) return null;
@@ -42,10 +43,23 @@ export function PaymentInfo({ b, style }: { b: PublicBranding; style?: React.CSS
     <GlassCard initial="hidden" animate="show" padding={22} style={style}>
       <div style={{ display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
         {qr && (
-          <a href={qr} target="_blank" rel="noreferrer" style={{ display: 'block', padding: 10, borderRadius: 16, background: '#fff', boxShadow: '0 6px 20px -10px rgb(0 0 0 / 0.35)', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            aria-label={p.qrAlt(b.displayName)}
+            style={{ display: 'block', padding: 10, borderRadius: 16, background: '#fff', border: 0, cursor: 'zoom-in', boxShadow: '0 6px 20px -10px rgb(0 0 0 / 0.35)', flexShrink: 0 }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- small cached API image */}
             <img src={qr} alt={p.qrAlt(b.displayName)} width={200} height={200} decoding="async" style={{ display: 'block', width: 200, height: 200, objectFit: 'contain' }} />
-          </a>
+          </button>
+        )}
+        {qr && (
+          <Modal open={zoomed} onCancel={() => setZoomed(false)} footer={null} centered width={460} title={p.title} destroyOnHidden>
+            <div style={{ padding: 12, borderRadius: 16, background: '#fff' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small cached API image */}
+              <img src={qr} alt={p.qrAlt(b.displayName)} style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '70vh', objectFit: 'contain' }} />
+            </div>
+          </Modal>
         )}
         <div style={{ flex: '1 1 240px', minWidth: 0, maxWidth: 440 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800, fontSize: 18 }}>

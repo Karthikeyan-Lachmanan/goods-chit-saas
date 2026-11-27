@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n';
 import { GlassCard, Stagger, fadeUp } from '@/components/common/Glass';
 import { Splash } from '@/components/layouts/Splash';
 import { FindBusiness } from '@/features/customers/FindBusiness';
+import { PaymentInfo } from '@/features/customers/PaymentInfo';
 import { useApplyBranding, useBusinessContext, usePublicBranding } from '@/features/customers/public-api';
 import { PublicPlanCardView } from '@/features/plans/PublicPlanCard';
 import { usePublicPlans } from '@/features/plans/plans-api';
@@ -61,6 +62,7 @@ function Catalogue() {
           {k.lead(b.displayName)}
         </motion.p>
       </Stagger>
+      <PaymentInfo b={b} style={{ marginBottom: 24 }} />
       {!plans.data?.length ? (
         <GlassCard initial="hidden" animate="show" padding={48}>
           <Empty description={k.empty(b.displayName)} />

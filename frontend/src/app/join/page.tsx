@@ -277,6 +277,7 @@ function JoinWizard({ b }: { b: PublicBranding }) {
           <AnimatePresence mode="wait">
             {step === 'plan' && (
               <motion.div key="plan" {...panel}>
+                <PaymentInfo b={b} style={{ marginBottom: 20 }} />
                 {plans.isLoading ? (
                   <Skeleton active />
                 ) : !plans.data?.length ? (
@@ -317,7 +318,6 @@ function JoinWizard({ b }: { b: PublicBranding }) {
               </motion.div>
             )}
           </AnimatePresence>
-          {step === 'plan' && <PaymentInfo b={b} style={{ marginTop: 26 }} />}
           {step === 'plan' && (
             <div style={{ textAlign: 'center', marginTop: 26 }}>
               <Link href="/my-chit" className="dim"><SearchOutlined /> {t.join.alreadyMember} <ArrowRightOutlined /></Link>
