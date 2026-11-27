@@ -116,6 +116,7 @@ model Tenant {
   domains                TenantDomain[]
   settings               TenantSettings?
   logo                   TenantLogo?
+  paymentQr              TenantPaymentQr?
   roles                  Role[]
   memberships            TenantUser[]
   rolePermissions        RolePermission[]
@@ -288,6 +289,19 @@ model TenantLogo {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
   @@map("tenant_logos")
+}
+
+/// UPI / bank QR code customers scan to pay. One per tenant.
+model TenantPaymentQr {
+  tenantId  String   @id @map("tenant_id") @db.Uuid
+  content   Bytes
+  mimeType  String   @map("mime_type") @db.VarChar(32)
+  byteSize  Int      @map("byte_size")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("tenant_payment_qrs")
 }
 
 model Role {

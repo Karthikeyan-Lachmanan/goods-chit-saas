@@ -6,6 +6,7 @@ import { AuditService } from '../audit-logs/audit.service';
 import { BrandingDto, UpdateTenantSettingsDto } from './dto/update-settings.dto';
 import { readSupportPhones } from './tenant-branding.service';
 import { logoUrl } from './tenant-logo.service';
+import { paymentQrUrl } from './tenant-payment-qr.service';
 
 const SELECT = {
   requireEmailVerification: true,
@@ -32,7 +33,8 @@ export class TenantSettingsService {
       const s = await tx.tenantSettings.findUnique({ where: { tenantId }, select: SELECT });
       if (!s) throw new NotFoundException('Tenant settings not found');
       const logo = await tx.tenantLogo.findUnique({ where: { tenantId }, select: { updatedAt: true } });
-      return { ...present(s), logoUrl: logoUrl(tenant.tenantSlug, logo?.updatedAt) };
+      const qr = await tx.tenantPaymentQr.findUnique({ where: { tenantId }, select: { updatedAt: true } });
+      return { ...present(s), logoUrl: logoUrl(tenant.tenantSlug, logo?.updatedAt), paymentQrUrl: paymentQrUrl(tenant.tenantSlug, qr?.updatedAt) };
     });
   }
 

@@ -1,11 +1,12 @@
 'use client';
 
-import { BgColorsOutlined, DeleteOutlined, GlobalOutlined, LockOutlined, MailOutlined, PhoneOutlined, PlusOutlined, SafetyCertificateOutlined, SaveOutlined, ThunderboltOutlined, UserAddOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, DeleteOutlined, GlobalOutlined, LockOutlined, MailOutlined, PhoneOutlined, PlusOutlined, SafetyCertificateOutlined, SaveOutlined, ThunderboltOutlined, UserAddOutlined, WalletOutlined } from '@ant-design/icons';
 import { Alert, App, Button, Col, ColorPicker, Form, Input, Row, Select, Skeleton, Switch } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BrandMark } from '@/components/common/BrandMark';
 import { LogoUploader } from '@/features/console/LogoUploader';
+import { PaymentQrUploader } from '@/features/console/PaymentQrUploader';
 import { GlassCard, Stagger } from '@/components/common/Glass';
 import { PageHeader } from '@/components/common/PageHeader';
 import { useSettings, useUpdateSettings, type SettingsPatch } from '@/features/console/console-api';
@@ -28,6 +29,7 @@ interface Values {
   primaryColor?: string;
   supportEmail?: string;
   supportPhones?: { label?: string | null; number?: string }[];
+  paymentUpi?: string;
   defaultLocale: 'en' | 'ta';
 }
 
@@ -89,6 +91,7 @@ export default function SettingsPage() {
         supportPhones: data.branding.supportPhones?.length
           ? data.branding.supportPhones.map((p) => ({ label: p.label ?? undefined, number: p.number }))
           : data.branding.supportPhone ? [{ number: data.branding.supportPhone }] : [],
+        paymentUpi: data.branding.paymentUpi ?? undefined,
         defaultLocale: data.branding.defaultLocale === 'ta' ? 'ta' : 'en',
       }
         : null,
@@ -121,6 +124,7 @@ export default function SettingsPage() {
         supportPhones: (v.supportPhones ?? [])
           .filter((p) => p?.number?.trim())
           .map((p) => ({ label: p.label?.trim() || null, number: p.number!.trim() })),
+        paymentUpi: v.paymentUpi?.trim() || null,
         defaultLocale: v.defaultLocale,
       },
     };
@@ -246,6 +250,16 @@ export default function SettingsPage() {
                   </div>
                 </motion.div>
                 <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>{x.previewNote}</div>
+              </GlassCard>
+            </Col>
+
+            <Col xs={24} xl={14}>
+              <GlassCard title={<span><WalletOutlined /> {x.customerPayments}</span>}>
+                <div className="dim" style={{ fontSize: 13, marginBottom: 14 }}>{x.customerPaymentsHint}</div>
+                <PaymentQrUploader qrUrl={data!.paymentQrUrl ?? null} disabled={!canEdit} />
+                <Form.Item name="paymentUpi" label={x.paymentUpi} extra={x.paymentUpiHint} rules={[{ max: 200 }]} style={{ marginBottom: 0 }}>
+                  <Input prefix={<WalletOutlined className="dim" />} placeholder="yourbusiness@okaxis / 98765 43210" autoComplete="off" />
+                </Form.Item>
               </GlassCard>
             </Col>
           </Row>

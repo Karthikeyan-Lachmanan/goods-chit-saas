@@ -51,6 +51,8 @@ export class BrandingDto {
   @ValidateNested({ each: true })
   @Type(() => SupportPhoneDto)
   supportPhones?: SupportPhoneDto[];
+  /** UPI ID and/or number customers pay to, free text (e.g. "vstar@okaxis / 98765 43210"). Empty string clears it. */
+  @ApiPropertyOptional({ example: 'vstarcrackers@okaxis' }) @IsOptional() @IsString() @MaxLength(200) paymentUpi?: string | null;
   /** Language customers see first on public pages (they can switch). */
   @ApiPropertyOptional({ enum: ['en', 'ta'] }) @IsOptional() @IsIn(['en', 'ta']) defaultLocale?: 'en' | 'ta';
 }
@@ -58,6 +60,11 @@ export class BrandingDto {
 export class UploadLogoDto {
   /** Base64 image bytes (a data: URL prefix is accepted). PNG, JPEG or WebP, at most 64 KB decoded. */
   @ApiProperty() @IsString() @MaxLength(90_000) data!: string;
+}
+
+export class UploadPaymentQrDto {
+  /** Base64 image bytes (a data: URL prefix is accepted). PNG, JPEG or WebP, at most 72 KB decoded. */
+  @ApiProperty() @IsString() @MaxLength(99_000) data!: string;
 }
 
 export class UpdateTenantSettingsDto {

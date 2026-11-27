@@ -3,6 +3,7 @@ import { APP_CONFIG, AppConfig } from '../../config/configuration';
 import { PrismaService, Tx } from '../../database/prisma.service';
 import type { EmailLayout } from '../../email/email.service';
 import { logoUrl } from './tenant-logo.service';
+import { paymentQrUrl } from './tenant-payment-qr.service';
 
 export interface TenantBranding {
   name: string;
@@ -15,6 +16,10 @@ export interface TenantBranding {
   supportPhones: SupportPhone[];
   /** Cache-busted logo address, or null when the business has none. */
   logoUrl: string | null;
+  /** UPI ID / number customers pay to (free text), or null. */
+  paymentUpi: string | null;
+  /** Cache-busted payment QR address, or null when none is uploaded. */
+  paymentQrUrl: string | null;
   defaultLocale: 'en' | 'ta';
 }
 
@@ -56,6 +61,7 @@ export class TenantBrandingService {
       const b = (s.settingsJson as { branding?: Record<string, string | null> } | null)?.branding ?? {};
       const phones = readSupportPhones(b);
       const logo = await db.tenantLogo.findUnique({ where: { tenantId }, select: { updatedAt: true } });
+      const qr = await db.tenantPaymentQr.findUnique({ where: { tenantId }, select: { updatedAt: true } });
       return {
         name: t.tenantName,
         slug: t.tenantSlug,
@@ -65,6 +71,8 @@ export class TenantBrandingService {
         supportPhone: phones[0]?.number ?? null,
         supportPhones: phones,
         logoUrl: logoUrl(t.tenantSlug, logo?.updatedAt),
+        paymentUpi: b.paymentUpi?.trim() || null,
+        paymentQrUrl: paymentQrUrl(t.tenantSlug, qr?.updatedAt),
         defaultLocale: (b.defaultLocale === 'ta' ? 'ta' : 'en') as 'en' | 'ta',
         allowCustomerRegistration: s.allowCustomerRegistration,
         requireEmailVerification: s.requireEmailVerification,

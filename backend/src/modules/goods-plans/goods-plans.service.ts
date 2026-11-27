@@ -176,7 +176,7 @@ export class GoodsPlansService {
         tx.subscription.groupBy({ by: ['planId', 'status'], _count: { _all: true } }),
       ]);
       const today = await this.today(tx, tenantId);
-      return plans.map((p) => {
+      return byPrice(plans).map((p) => {
         const subs = counts.filter((c) => c.planId === p.id);
         const total = subs.reduce((n, c) => n + c._count._all, 0);
         return {
@@ -426,7 +426,7 @@ export class GoodsPlansService {
         orderBy: { createdAt: 'asc' },
         include: { publishedVersion: { include: VERSION_INCLUDE } },
       });
-      return plans
+      return byPrice(plans)
         .filter((p) => p.publishedVersion && enrollmentOpen(p.publishedVersion, today))
         .map((p) => ({ id: p.id, planName: p.planName, description: p.description, category: p.category, ...summary(p.publishedVersion!, today) }));
     });
@@ -535,6 +535,18 @@ function versionScalars(c: PlanConfig) {
 }
 
 /** Card-level summary of a published version. */
+/** Cheapest plan first (monthly EMI, then total value, then name). Unpublished drafts go last. */
+function byPrice<T extends { planName: string; publishedVersion: VersionWithChildren | null }>(plans: T[]): T[] {
+  const key = (p: T) => {
+    if (!p.publishedVersion) return [Infinity, Infinity];
+    const c = versionToConfig(p.publishedVersion);
+    return [Number(c.defaultInstallmentAmount), Number(c.totalValue)];
+  };
+  const keyed = plans.map((p) => ({ p, k: key(p) }));
+  keyed.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.p.planName.localeCompare(b.p.planName));
+  return keyed.map((x) => x.p);
+}
+
 function summary(v: VersionWithChildren, today: IsoDate) {
   const config = versionToConfig(v);
   const ev = evaluatePlan(config, today);

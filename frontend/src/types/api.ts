@@ -71,6 +71,8 @@ export interface Branding {
   supportPhone?: string | null;
   /** Replaces the whole list on save; the first number also becomes `supportPhone`. */
   supportPhones?: { label?: string | null; number: string }[];
+  /** UPI ID and/or number customers pay to (free text). */
+  paymentUpi?: string | null;
   /** Language customers see first on public pages. */
   defaultLocale?: 'en' | 'ta' | null;
 }
@@ -87,6 +89,8 @@ export interface TenantSettings {
   branding: Branding;
   /** Read-only here: changed through the logo upload endpoint. */
   logoUrl?: string | null;
+  /** Read-only here: changed through the payment QR upload endpoint. */
+  paymentQrUrl?: string | null;
 }
 
 export interface Permission {
@@ -132,6 +136,9 @@ export interface PublicBranding {
   /** Older backends omit it; fall back to `supportPhone`. */
   supportPhones?: SupportPhone[];
   logoUrl?: string | null;
+  /** How customers pay: UPI ID / number and/or a QR code image. */
+  paymentUpi?: string | null;
+  paymentQrUrl?: string | null;
   registration: { open: boolean; requiresEmailVerification: boolean; requiresApproval: boolean; instantEnrollment?: boolean };
   /** Language customers see first (unless they picked one). */
   defaultLocale?: 'en' | 'ta';

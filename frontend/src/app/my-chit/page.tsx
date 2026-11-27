@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { GlassCard } from '@/components/common/Glass';
+import { PaymentInfo } from '@/features/customers/PaymentInfo';
 import { SupportContacts } from '@/features/customers/SupportContacts';
 import { MemberChitView } from '@/features/membership/MemberChitView';
 import { rememberedMemberId, useMemberLookup, type MemberView } from '@/features/membership/membership-api';
@@ -79,6 +80,7 @@ function MyChit({ b }: { b: PublicBranding }) {
           </motion.div>
         ) : (
           <motion.div key="view" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <PaymentInfo b={b} style={{ marginBottom: 18 }} />
             <MemberChitView view={view} businessName={b.displayName} />
             <SupportContacts b={b} style={{ marginTop: 24 }} />
           </motion.div>

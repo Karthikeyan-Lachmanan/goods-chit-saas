@@ -61,6 +61,16 @@ export const site = {
     title: 'Need help? Call us',
     call: (n: string) => `Call ${n}`,
   },
+  pay: {
+    title: 'Pay your EMI',
+    lead: (business: string) => `Scan the QR code or pay to the UPI ID / number below. Payments go straight to ${business}.`,
+    upi: 'UPI ID / number',
+    copy: 'Copy',
+    copied: 'Copied',
+    openApp: 'Pay with UPI app',
+    qrAlt: (business: string) => `Payment QR code for ${business}`,
+    note: 'After paying, keep the payment screenshot and share it with us if asked.',
+  },
 };
 
 /** Plan figures and terms, shared by the public pages, the portal and the console. */

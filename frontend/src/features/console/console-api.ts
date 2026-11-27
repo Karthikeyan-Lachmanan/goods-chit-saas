@@ -24,7 +24,7 @@ export function useSettings(enabled = true) {
   return useQuery({ queryKey: ['tenant', t, 'settings'], queryFn: () => api<TenantSettings>('/tenant/settings'), enabled });
 }
 
-export type SettingsPatch = Partial<Omit<TenantSettings, 'updatedAt' | 'branding' | 'logoUrl'>> & { branding?: Branding };
+export type SettingsPatch = Partial<Omit<TenantSettings, 'updatedAt' | 'branding' | 'logoUrl' | 'paymentQrUrl'>> & { branding?: Branding };
 
 /** After a logo change: refresh settings, the signed-in user (console sidebar) and public branding. */
 function useLogoChanged() {
@@ -50,11 +50,35 @@ export function useRemoveLogo() {
   });
 }
 
+/** Payment QR shown to customers: refresh settings and public branding. */
+function usePaymentQrChanged() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidate('settings');
+  return () => Promise.all([invalidate(), qc.invalidateQueries({ queryKey: ['public-branding'] })]);
+}
+
+export function useUploadPaymentQr() {
+  const changed = usePaymentQrChanged();
+  return useMutation({
+    mutationFn: (data: string) => api<{ paymentQrUrl: string | null }>('/tenant/settings/payment-qr', { method: 'PUT', body: { data } }),
+    onSuccess: changed,
+  });
+}
+
+export function useRemovePaymentQr() {
+  const changed = usePaymentQrChanged();
+  return useMutation({
+    mutationFn: () => api<{ paymentQrUrl: null }>('/tenant/settings/payment-qr', { method: 'DELETE' }),
+    onSuccess: changed,
+  });
+}
+
 export function useUpdateSettings() {
+  const qc = useQueryClient();
   const invalidate = useInvalidate('settings');
   return useMutation({
     mutationFn: (patch: SettingsPatch) => api<TenantSettings>('/tenant/settings', { method: 'PATCH', body: patch }),
-    onSuccess: invalidate,
+    onSuccess: () => Promise.all([invalidate(), qc.invalidateQueries({ queryKey: ['public-branding'] })]),
   });
 }
 

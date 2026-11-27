@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { GlassCard, Stagger } from '@/components/common/Glass';
+import { PaymentInfo } from '@/features/customers/PaymentInfo';
 import { SupportContacts } from '@/features/customers/SupportContacts';
 import { MemberChitView, MemberIdBadge } from '@/features/membership/MemberChitView';
 import { rememberedMemberId, useQuickJoin, type MemberView } from '@/features/membership/membership-api';
@@ -180,6 +181,7 @@ function Done({ view, b, onAnother }: { view: MemberView; b: PublicBranding; onA
           <Button size="large" onClick={onAnother}>{d.signUpAnother}</Button>
         </div>
       </GlassCard>
+      <PaymentInfo b={b} />
       <MemberChitView view={view} businessName={b.displayName} />
       <SupportContacts b={b} style={{ marginTop: 6 }} />
     </div>
@@ -315,6 +317,7 @@ function JoinWizard({ b }: { b: PublicBranding }) {
               </motion.div>
             )}
           </AnimatePresence>
+          {step === 'plan' && <PaymentInfo b={b} style={{ marginTop: 26 }} />}
           {step === 'plan' && (
             <div style={{ textAlign: 'center', marginTop: 26 }}>
               <Link href="/my-chit" className="dim"><SearchOutlined /> {t.join.alreadyMember} <ArrowRightOutlined /></Link>

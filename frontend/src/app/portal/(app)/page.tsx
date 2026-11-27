@@ -11,6 +11,7 @@ import { useState, type ReactNode } from 'react';
 import { GlassCard, Stagger } from '@/components/common/Glass';
 import { ink, StatusPill } from '@/components/common/StatusPill';
 import { usePublicBranding, useSendOtp } from '@/features/customers/public-api';
+import { PaymentInfo } from '@/features/customers/PaymentInfo';
 import { supportPhonesOf } from '@/features/customers/SupportContacts';
 import { useMyProfile, useUpdateMyProfile, type ProfilePatch } from '@/features/customers/portal-api';
 import { MyPlans } from '@/features/subscriptions/MyPlans';
@@ -116,6 +117,11 @@ export default function PortalHome() {
           <Col xs={24}>
             <MyPlans />
           </Col>
+          {branding.data && (branding.data.paymentUpi || branding.data.paymentQrUrl) && (
+            <Col xs={24}>
+              <PaymentInfo b={branding.data} />
+            </Col>
+          )}
           <Col xs={24} lg={14}>
             <GlassCard title={x.details} extra={<Button size="small" icon={<EditOutlined />} onClick={() => { form.setFieldsValue(c ?? {}); setEditing(true); }} disabled={!c}>{x.edit}</Button>} style={{ height: '100%' }}>
               {!c ? (

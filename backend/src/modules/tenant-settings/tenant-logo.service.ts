@@ -16,6 +16,18 @@ export function sniffImage(buf: Buffer): LogoMime | null {
   return null;
 }
 
+/** Decodes and validates an uploaded base64 image (a data: URL prefix is accepted). */
+export function decodeImage(base64: string, maxBytes: number, label: string): { content: Buffer<ArrayBuffer>; mimeType: LogoMime } {
+  const clean = base64.replace(/^data:[^;]+;base64,/, '');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) throw new BadRequestException(`${label} must be base64-encoded image data`);
+  const content = Buffer.from(clean, 'base64');
+  if (content.length === 0) throw new BadRequestException(`${label} is empty`);
+  if (content.length > maxBytes) throw new PayloadTooLargeException(`${label} must be ${maxBytes / 1024} KB or smaller`);
+  const mimeType = sniffImage(content);
+  if (!mimeType) throw new BadRequestException(`${label} must be a PNG, JPEG or WebP image`);
+  return { content, mimeType };
+}
+
 /** Public, cache-busted address of a logo. Works on any host (it names the business by slug). */
 export function logoUrl(slug: string, updatedAt: Date | null | undefined): string | null {
   return updatedAt ? `/api/v1/public/tenants/${encodeURIComponent(slug)}/logo?v=${updatedAt.getTime()}` : null;
@@ -45,13 +57,7 @@ export class TenantLogoService {
 
   async upload(auth: AuthContext, base64: string, ip: string | null): Promise<{ logoUrl: string | null }> {
     const tenantId = auth.tenantId!;
-    const clean = base64.replace(/^data:[^;]+;base64,/, '');
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) throw new BadRequestException('Logo must be base64-encoded image data');
-    const content = Buffer.from(clean, 'base64');
-    if (content.length === 0) throw new BadRequestException('Logo is empty');
-    if (content.length > MAX_LOGO_BYTES) throw new PayloadTooLargeException(`Logo must be ${MAX_LOGO_BYTES / 1024} KB or smaller`);
-    const mimeType = sniffImage(content);
-    if (!mimeType) throw new BadRequestException('Logo must be a PNG, JPEG or WebP image');
+    const { content, mimeType } = decodeImage(base64, MAX_LOGO_BYTES, 'Logo');
 
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { tenantSlug: true } });
     return this.prisma.withTenant(tenantId, async (tx) => {
